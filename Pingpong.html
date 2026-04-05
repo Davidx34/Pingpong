@@ -1,0 +1,1236 @@
+<!DOCTYPE html> 
+<html lang="es"> 
+<head> 
+<meta charset="UTF-8"> 
+<meta name="viewport" content="width=device-width, initial-scale=1.0"> 
+<title>El Laberinto del Ping — Viaje Interactivo por la Ciencia y el Arte del Tenis de Mesa</title> 
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Source+Sans+3:ital,wght@0,300;0,400;0,600;0,700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet"> 
+<style> 
+:root { 
+  --azul-ittf: #1E3A8A; 
+  --azul-oscuro: #0F1D45; 
+  --verde-mesa: #047857; 
+  --verde-claro: #059669; 
+  --naranja-balon: #F97316; 
+  --naranja-claro: #FB923C; 
+  --blanco: #FAFAF9; 
+  --gris-texto: #1C1917; 
+  --gris-suave: #78716C; 
+  --crema: #FFFBEB; 
+  --rojo-alerta: #DC2626; 
+  --verde-check: #16A34A; 
+  --sombra: 0 4px 24px rgba(15,29,69,0.12); 
+  --radius: 12px; 
+} 
+* { margin:0; padding:0; box-sizing:border-box; } 
+html { scroll-behavior: smooth; font-size:16px; } 
+body { 
+  font-family: 'Source Sans 3', Georgia, serif; 
+  background: var(--blanco); 
+  color: var(--gris-texto); 
+  line-height:1.75; 
+  overflow-x:hidden; 
+} 
+/* ===== SIDEBAR NAV ===== */ 
+.sidebar { 
+  position:fixed; top:0; left:0; width:280px; height:100vh; 
+  background: linear-gradient(180deg, var(--azul-oscuro) 0%, var(--azul-ittf) 100%); 
+  z-index:1000; display:flex; flex-direction:column; 
+  transition: transform 0.4s cubic-bezier(.4,0,.2,1); 
+  box-shadow: 4px 0 30px rgba(0,0,0,.25); 
+} 
+.sidebar.closed { transform: translateX(-280px); } 
+.sidebar-header { 
+  padding:28px 24px 20px; 
+  border-bottom:1px solid rgba(255,255,255,.1); 
+} 
+.sidebar-header h2 { 
+  font-family:'Playfair Display', serif; font-size:1.15rem; 
+  color: var(--naranja-balon); letter-spacing:.5px; line-height:1.3; 
+} 
+.sidebar-header p { color:rgba(255,255,255,.5); font-size:.72rem; margin-top:4px; text-transform:uppercase; letter-spacing:1.5px; } 
+.nav-section { padding:16px 0; flex:1; overflow-y:auto; } 
+.nav-section::-webkit-scrollbar { width:4px; } 
+.nav-section::-webkit-scrollbar-thumb { background:rgba(255,255,255,.2); border-radius:2px; } 
+.nav-item { 
+  display:flex; align-items:center; gap:12px; 
+  padding:12px 24px; cursor:pointer; transition: all .25s; 
+  border-left:3px solid transparent; color:rgba(255,255,255,.7); 
+  font-size:.9rem; font-weight:400; 
+} 
+.nav-item:hover { background:rgba(255,255,255,.06); color:#fff; } 
+.nav-item.active { border-left-color:var(--naranja-balon); color:#fff; background:rgba(255,255,255,.08); font-weight:600; } 
+.nav-icon { width:28px; height:28px; border-radius:6px; display:flex; align-items:center; justify-content:center; font-size:1rem; flex-shrink:0; } 
+.nav-icon.hist { background:rgba(251,146,60,.15); color:var(--naranja-balon); } 
+.nav-icon.regl { background:rgba(4,120,87,.15); color:var(--verde-claro); } 
+.nav-icon.equip { background:rgba(30,58,138,.2); color:#60A5FA; } 
+.nav-icon.tech { background:rgba(168,85,247,.15); color:#A855F7; } 
+.nav-icon.arb { background:rgba(220,38,38,.12); color:#F87171; } 
+.nav-sub { padding-left:64px; font-size:.82rem; color:rgba(255,255,255,.45); padding-top:6px; padding-bottom:6px; cursor:pointer; transition:.2s; } 
+.nav-sub:hover { color:rgba(255,255,255,.8); } 
+.passport-box { 
+  margin:16px 20px; padding:16px; border-radius:10px; 
+  background: rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.1); 
+} 
+.passport-box h4 { color:var(--naranja-balon); font-size:.78rem; text-transform:uppercase; letter-spacing:1px; margin-bottom:10px; } 
+.stamp-row { display:flex; gap:6px; flex-wrap:wrap; } 
+.stamp { 
+  width:36px; height:36px; border-radius:50%; display:flex; align-items:center; justify-content:center; 
+  font-size:.8rem; border:2px dashed rgba(255,255,255,.2); color:rgba(255,255,255,.3); 
+  transition:.3s; 
+} 
+.stamp.earned { border-color:var(--naranja-balon); color:var(--naranja-balon); background:rgba(251,146,60,.1); border-style:solid; } 
+/* ===== HAMBURGER ===== */ 
+.hamburger { 
+  position:fixed; top:18px; left:20px; z-index:1100; width:42px; height:42px; 
+  background:var(--azul-ittf); border:none; border-radius:8px; cursor:pointer; 
+  display:none; align-items:center; justify-content:center; 
+  box-shadow: 0 2px 12px rgba(0,0,0,.2); 
+} 
+.hamburger span { display:block; width:20px; height:2px; background:#fff; position:relative; transition:.3s; } 
+.hamburger span::before, .hamburger span::after { content:''; position:absolute; width:20px; height:2px; background:#fff; transition:.3s; } 
+.hamburger span::before { top:-6px; } 
+.hamburger span::after { top:6px; } 
+/* ===== MAIN CONTENT ===== */ 
+.main { margin-left:280px; min-height:100vh; transition: margin .4s; } 
+.main.expanded { margin-left:0; } 
+/* ===== HERO ===== */ 
+.hero { 
+  position:relative; min-height:92vh; display:flex; align-items:center; justify-content:center; 
+  background: linear-gradient(135deg, var(--azul-oscuro) 0%, var(--azul-ittf) 40%, var(--verde-mesa) 100%); 
+  overflow:hidden; text-align:center; padding:60px 24px; 
+} 
+.hero::before { 
+  content:''; position:absolute; inset:0; 
+  background: radial-gradient(circle at 70% 30%, rgba(249,115,22,.15) 0%, transparent 50%), 
+              radial-gradient(circle at 20% 80%, rgba(4,120,87,.2) 0%, transparent 50%); 
+} 
+.hero-grid { 
+  position:absolute; inset:0; opacity:.06; 
+  background-image: linear-gradient(rgba(255,255,255,.5) 1px, transparent 1px), 
+                     linear-gradient(90deg, rgba(255,255,255,.5) 1px, transparent 1px); 
+  background-size: 60px 60px; 
+} 
+.hero-ball { 
+  position:absolute; width:300px; height:300px; border-radius:50%; 
+  background: radial-gradient(circle at 35% 35%, var(--naranja-claro), var(--naranja-balon) 60%, #C2410C); 
+  opacity:.12; right:-60px; top:-60px; 
+  animation: floatBall 8s ease-in-out infinite; 
+} 
+@keyframes floatBall { 0%,100%{transform:translate(0,0)} 50%{transform:translate(-30px,20px)} } 
+.hero-content { position:relative; z-index:2; max-width:800px; } 
+.hero-content h1 { 
+  font-family:'Playfair Display', serif; font-size:clamp(2.4rem,5vw,4rem); 
+  color:#fff; font-weight:900; line-height:1.15; margin-bottom:16px; 
+} 
+.hero-content h1 span { color:var(--naranja-balon); } 
+.hero-content .subtitle { 
+  font-size:clamp(1rem,2vw,1.3rem); color:rgba(255,255,255,.7); 
+  font-weight:300; max-width:600px; margin:0 auto 32px; 
+} 
+.hero-badge { 
+  display:inline-flex; align-items:center; gap:8px; padding:8px 20px; 
+  background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.15); 
+  border-radius:50px; color:rgba(255,255,255,.6); font-size:.82rem; 
+  backdrop-filter: blur(6px); 
+} 
+.hero-cta { 
+  margin-top:36px; display:inline-block; padding:14px 36px; 
+  background:var(--naranja-balon); color:#fff; border:none; border-radius:50px; 
+  font-size:1.05rem; font-weight:600; cursor:pointer; text-decoration:none; 
+  transition:.3s; box-shadow: 0 4px 20px rgba(249,115,22,.35); 
+} 
+.hero-cta:hover { transform:translateY(-2px); box-shadow: 0 8px 30px rgba(249,115,22,.45); } 
+/* ===== BREADCRUMBS ===== */ 
+.breadcrumbs { 
+  padding:14px 40px; background:#F5F3EF; border-bottom:1px solid #E7E5E4; 
+  font-size:.82rem; color:var(--gris-suave); display:flex; align-items:center; gap:6px; 
+  position:sticky; top:0; z-index:100; 
+} 
+.breadcrumbs a { color:var(--azul-ittf); text-decoration:none; } 
+.breadcrumbs a:hover { text-decoration:underline; } 
+/* ===== SECTIONS ===== */ 
+.section { 
+  display:none; padding:48px 40px 80px; max-width:960px; margin:0 auto; 
+  animation: fadeInSection .5s ease; 
+} 
+.section.active { display:block; } 
+@keyframes fadeInSection { from{opacity:0; transform:translateY(16px)} to{opacity:1; transform:translateY(0)} } 
+.section-badge { 
+  display:inline-flex; align-items:center; gap:8px; 
+  font-size:.75rem; text-transform:uppercase; letter-spacing:2px; font-weight:600; 
+  margin-bottom:12px; 
+} 
+.section h2 { 
+  font-family:'Playfair Display', serif; font-size:2.2rem; font-weight:900; 
+  color:var(--azul-oscuro); line-height:1.2; margin-bottom:8px; 
+} 
+.section .section-subtitle { 
+  font-size:1.05rem; color:var(--gris-suave); margin-bottom:32px; font-style:italic; 
+} 
+.section h3 { 
+  font-family:'Playfair Display', serif; font-size:1.45rem; font-weight:700; 
+  color:var(--azul-ittf); margin:36px 0 14px; padding-top:12px; 
+  border-top:2px solid #E7E5E4; 
+} 
+.section h4 { font-size:1.1rem; font-weight:700; color:var(--verde-mesa); margin:24px 0 10px; } 
+.section p { margin-bottom:16px; text-align:justify; } 
+.section p.citation { font-size:.88rem; color:var(--gris-suave); font-style:italic; margin:8px 0 20px; padding-left:20px; border-left:3px solid var(--naranja-balon); } 
+/* ===== INTERACTIVE CARDS ===== */ 
+.card-grid { display:grid; grid-template-columns: repeat(auto-fill, minmax(280px,1fr)); gap:20px; margin:24px 0; } 
+.info-card { 
+  background:#fff; border-radius:var(--radius); padding:24px; box-shadow:var(--sombra); 
+  border-left:4px solid var(--azul-ittf); transition:.3s; 
+} 
+.info-card:hover { transform:translateY(-3px); box-shadow: 0 8px 32px rgba(15,29,69,.15); } 
+.info-card h5 { font-family:'Playfair Display',serif; font-size:1.1rem; color:var(--azul-oscuro); margin-bottom:8px; } 
+.info-card p { font-size:.9rem; margin-bottom:0; } 
+.info-card.verde { border-left-color:var(--verde-mesa); } 
+.info-card.naranja { border-left-color:var(--naranja-balon); } 
+.info-card.rojo { border-left-color:var(--rojo-alerta); } 
+/* ===== TIMELINE ===== */ 
+.timeline { position:relative; padding-left:40px; margin:28px 0; } 
+.timeline::before { content:''; position:absolute; left:15px; top:0; bottom:0; width:3px; background:linear-gradient(180deg, var(--naranja-balon), var(--azul-ittf), var(--verde-mesa)); border-radius:2px; } 
+.tl-item { position:relative; margin-bottom:28px; padding-left:20px; } 
+.tl-item::before { 
+  content:''; position:absolute; left:-32px; top:6px; 
+  width:14px; height:14px; border-radius:50%; 
+  background:var(--naranja-balon); border:3px solid var(--blanco); 
+  box-shadow: 0 0 0 3px var(--naranja-balon); 
+} 
+.tl-item .tl-date { font-family:'JetBrains Mono',monospace; font-size:.82rem; color:var(--naranja-balon); font-weight:600; } 
+.tl-item .tl-title { font-family:'Playfair Display',serif; font-size:1.05rem; font-weight:700; color:var(--azul-oscuro); margin:2px 0 4px; } 
+.tl-item .tl-text { font-size:.9rem; color:var(--gris-suave); } 
+/* ===== QUIZ ===== */ 
+.quiz-box { 
+  background:linear-gradient(135deg, #EFF6FF 0%, #F0FDF4 100%); 
+  border:2px solid #BFDBFE; border-radius:var(--radius); 
+  padding:28px; margin:32px 0; 
+} 
+.quiz-box h4 { color:var(--azul-ittf); margin-top:0; font-family:'Playfair Display',serif; } 
+.quiz-box .quiz-q { font-weight:600; margin:16px 0 10px; } 
+.quiz-option { 
+  display:block; padding:10px 16px; margin:6px 0; border-radius:8px; 
+  border:2px solid #CBD5E1; background:#fff; cursor:pointer; 
+  transition:.2s; font-size:.92rem; 
+} 
+.quiz-option:hover { border-color:var(--azul-ittf); background:#EFF6FF; } 
+.quiz-option.correct { border-color:var(--verde-check); background:#F0FDF4; color:var(--verde-check); font-weight:600; } 
+.quiz-option.incorrect { border-color:var(--rojo-alerta); background:#FEF2F2; color:var(--rojo-alerta); text-decoration:line-through; } 
+.quiz-option.disabled { pointer-events:none; opacity:.7; } 
+.quiz-feedback { margin-top:10px; padding:12px 16px; border-radius:8px; font-size:.9rem; display:none; } 
+.quiz-feedback.show { display:block; } 
+.quiz-feedback.ok { background:#F0FDF4; border:1px solid var(--verde-check); color:#166534; } 
+.quiz-feedback.fail { background:#FEF2F2; border:1px solid var(--rojo-alerta); color:#991B1B; } 
+/* ===== DECISION SIMULATOR ===== */ 
+.simulator { 
+  background:#fff; border-radius:var(--radius); box-shadow:var(--sombra); 
+  padding:28px; margin:28px 0; border:2px solid #E7E5E4; 
+} 
+.simulator h4 { font-family:'Playfair Display',serif; color:var(--azul-oscuro); margin-bottom:16px; } 
+.scenario-text { background:#FEF3C7; padding:16px; border-radius:8px; margin-bottom:16px; font-style:italic; border-left:4px solid var(--naranja-balon); } 
+.decision-btns { display:flex; gap:10px; flex-wrap:wrap; } 
+.decision-btn { 
+  padding:10px 20px; border-radius:8px; border:2px solid var(--azul-ittf); 
+  background:#fff; color:var(--azul-ittf); font-weight:600; cursor:pointer; transition:.2s; 
+} 
+.decision-btn:hover { background:var(--azul-ittf); color:#fff; } 
+.decision-btn.selected-correct { background:var(--verde-check); border-color:var(--verde-check); color:#fff; } 
+.decision-btn.selected-wrong { background:var(--rojo-alerta); border-color:var(--rojo-alerta); color:#fff; } 
+/* ===== GLOSSARY TOOLTIP ===== */ 
+.glossary-term { 
+  border-bottom:2px dotted var(--naranja-balon); cursor:help; position:relative; 
+  font-weight:600; color:var(--azul-ittf); 
+} 
+.glossary-term .tooltip { 
+  display:none; position:absolute; bottom:calc(100% + 8px); left:50%; transform:translateX(-50%); 
+  background:var(--azul-oscuro); color:#fff; padding:10px 14px; border-radius:8px; 
+  font-size:.82rem; font-weight:400; width:260px; z-index:50; 
+  box-shadow: 0 8px 24px rgba(0,0,0,.25); line-height:1.5; 
+} 
+.glossary-term .tooltip::after { 
+  content:''; position:absolute; top:100%; left:50%; transform:translateX(-50%); 
+  border:6px solid transparent; border-top-color:var(--azul-oscuro); 
+} 
+.glossary-term:hover .tooltip { display:block; } 
+/* ===== TECHNIQUE ANALYZER ===== */ 
+.technique-step { 
+  display:flex; gap:20px; align-items:flex-start; padding:20px; 
+  background:#fff; border-radius:var(--radius); margin:16px 0; 
+  box-shadow: 0 2px 12px rgba(0,0,0,.06); border-left:4px solid var(--azul-ittf); 
+} 
+.technique-step .step-num { 
+  width:40px; height:40px; border-radius:50%; background:var(--azul-ittf); 
+  color:#fff; display:flex; align-items:center; justify-content:center; 
+  font-weight:700; flex-shrink:0; font-family:'JetBrains Mono',monospace; 
+} 
+.technique-step .step-content { flex:1; } 
+.technique-step .step-content h5 { font-size:1rem; margin-bottom:4px; color:var(--azul-oscuro); } 
+.error-box { background:#FEF2F2; border:1px solid #FECACA; border-radius:8px; padding:10px 14px; margin-top:8px; font-size:.88rem; } 
+.error-box::before { content:'⚠️ Error común: '; font-weight:700; color:var(--rojo-alerta); } 
+.correct-box { background:#F0FDF4; border:1px solid #BBF7D0; border-radius:8px; padding:10px 14px; margin-top:8px; font-size:.88rem; } 
+.correct-box::before { content:'✅ Ejecución correcta: '; font-weight:700; color:var(--verde-check); } 
+/* ===== TABLE ===== */ 
+.data-table { width:100%; border-collapse:collapse; margin:20px 0; font-size:.9rem; } 
+.data-table th { background:var(--azul-ittf); color:#fff; padding:12px 16px; text-align:left; font-weight:600; } 
+.data-table td { padding:10px 16px; border-bottom:1px solid #E7E5E4; } 
+.data-table tr:nth-child(even) td { background:#F9FAFB; } 
+.data-table tr:hover td { background:#EFF6FF; } 
+/* ===== CHECKLIST ===== */ 
+.checklist { margin:20px 0; } 
+.check-item { display:flex; align-items:center; gap:10px; padding:8px 0; font-size:.92rem; } 
+.check-item input[type=checkbox] { width:18px; height:18px; accent-color:var(--verde-mesa); cursor:pointer; } 
+/* ===== BIBLIOGRAPHY ===== */ 
+.ref-list { margin:24px 0; } 
+.ref-entry { padding:10px 0 10px 40px; text-indent:-40px; font-size:.9rem; line-height:1.6; border-bottom:1px solid #F3F4F6; } 
+/* ===== FOOTER ===== */ 
+.footer { 
+  background:var(--azul-oscuro); color:rgba(255,255,255,.5); text-align:center; 
+  padding:40px 24px; font-size:.82rem; 
+} 
+.footer strong { color:var(--naranja-balon); } 
+/* ===== MAP SECTION ===== */ 
+#mapa { display:none; padding:48px 40px; max-width:960px; margin:0 auto; } 
+#mapa.active { display:block; animation: fadeInSection .5s ease; } 
+.map-grid { display:grid; grid-template-columns: repeat(auto-fill, minmax(260px,1fr)); gap:20px; margin-top:24px; } 
+.map-card { 
+  background:#fff; border-radius:var(--radius); padding:24px; text-align:center; 
+  box-shadow:var(--sombra); cursor:pointer; transition:.3s; 
+  border:2px solid transparent; 
+} 
+.map-card:hover { border-color:var(--naranja-balon); transform:scale(1.03); } 
+.map-card .map-icon { font-size:2.4rem; margin-bottom:10px; } 
+.map-card h4 { font-family:'Playfair Display',serif; font-size:1.1rem; color:var(--azul-oscuro); margin-bottom:6px; } 
+.map-card p { font-size:.85rem; color:var(--gris-suave); } 
+/* ===== RESPONSIVE ===== */ 
+@media(max-width:900px) { 
+  .sidebar { transform:translateX(-280px); } 
+  .sidebar.open { transform:translateX(0); } 
+  .hamburger { display:flex; } 
+  .main { margin-left:0 !important; } 
+  .section, #mapa { padding:32px 20px 60px; } 
+  .hero { min-height:80vh; padding:40px 20px; } 
+  .breadcrumbs { padding:12px 20px; } 
+  .technique-step { flex-direction:column; } 
+} 
+@media(max-width:600px) { 
+  .card-grid { grid-template-columns:1fr; } 
+  .decision-btns { flex-direction:column; } 
+  .section h2 { font-size:1.7rem; } 
+} 
+</style> 
+</head> 
+<body> 
+ 
+<!-- HAMBURGER --> 
+<button class="hamburger" onclick="toggleSidebar()" aria-label="Menú"> 
+  <span></span> 
+</button> 
+ 
+<!-- SIDEBAR --> 
+<nav class="sidebar" id="sidebar"> 
+  <div class="sidebar-header"> 
+    <h2>🏓 El Laberinto del Ping</h2> 
+    <p>WebQuest Interactiva</p> 
+  </div> 
+  <div class="nav-section"> 
+    <div class="nav-item" onclick="showSection('inicio')"> 
+      <div class="nav-icon hist">🏠</div> Inicio 
+    </div> 
+    <div class="nav-item" onclick="showSection('mapa-nav')"> 
+      <div class="nav-icon equip">🗺️</div> Mapa de Navegación 
+    </div> 
+    <div class="nav-item" onclick="showSection('historia')"> 
+      <div class="nav-icon hist">⏳</div> Dim. 1 — Crononautas del Saque 
+    </div> 
+    <div class="nav-item" onclick="showSection('reglamento')"> 
+      <div class="nav-icon regl">📜</div> Dim. 2 — Código del Juego 
+    </div> 
+    <div class="nav-item" onclick="showSection('equipamiento')"> 
+      <div class="nav-icon equip">🔬</div> Dim. 3 — Armería del Campeón 
+    </div> 
+    <div class="nav-item" onclick="showSection('tecnica')"> 
+      <div class="nav-icon tech">📐</div> Dim. 4 — Geometría del Movimiento 
+    </div> 
+    <div class="nav-item" onclick="showSection('arbitraje')"> 
+      <div class="nav-icon arb">⚖️</div> Dim. 5 — Guardián de la Ética 
+    </div> 
+    <div class="nav-item" onclick="showSection('biblio')"> 
+      <div class="nav-icon regl">📚</div> Bibliografía APA 7.ª ed. 
+    </div> 
+    <div class="nav-item" onclick="showSection('anexos')"> 
+      <div class="nav-icon equip">📎</div> Anexos y Actividades 
+    </div> 
+  </div> 
+  <div class="passport-box"> 
+    <h4>🛂 Pasaporte del Jugador</h4> 
+    <div class="stamp-row"> 
+      <div class="stamp" id="s1" title="Crononautas del Saque">⏳</div> 
+      <div class="stamp" id="s2" title="Código del Juego">📜</div> 
+      <div class="stamp" id="s3" title="Armería del Campeón">🔬</div> 
+      <div class="stamp" id="s4" title="Geometría del Movimiento">📐</div> 
+      <div class="stamp" id="s5" title="Guardián de la Ética">⚖️</div> 
+    </div> 
+  </div> 
+</nav> 
+ 
+<!-- MAIN --> 
+<div class="main" id="main"> 
+ 
+<!-- ===== HERO / INICIO ===== --> 
+<section class="hero" id="inicio"> 
+  <div class="hero-grid"></div> 
+  <div class="hero-ball"></div> 
+  <div class="hero-content"> 
+    <div class="hero-badge">📘 Recurso Educativo Digital — WebQuest Constructivista</div> 
+    <h1>El Laberinto del <span>Ping</span></h1> 
+    <p class="subtitle">Viaje interactivo por la ciencia y el arte del tenis de mesa. Cinco dimensiones, un solo destino: convertirte en conocedor experto de este deporte universal.</p> 
+    <a class="hero-cta" onclick="showSection('mapa-nav')">Comenzar la exploración →</a> 
+  </div> 
+</section> 
+ 
+<!-- ===== MAPA DE NAVEGACIÓN ===== --> 
+<div id="mapa-nav"> 
+  <div class="breadcrumbs"><a onclick="showSection('inicio')">Inicio</a> <span>›</span> Mapa de Navegación</div> 
+  <div style="padding:48px 40px; max-width:960px; margin:0 auto;"> 
+    <div class="section-badge" style="color:var(--azul-ittf);">🗺️ NAVEGACIÓN</div> 
+    <h2 style="font-family:'Playfair Display',serif; font-size:2.2rem; font-weight:900; color:var(--azul-oscuro); margin-bottom:8px;">Mapa del Laberinto</h2> 
+    <p style="color:var(--gris-suave); font-style:italic; margin-bottom:28px;">Elige la dimensión que deseas explorar. No existe un orden obligatorio: el verdadero aprendizaje es no lineal. Sin embargo, cada sección enriquece a las demás.</p> 
+    <div class="map-grid"> 
+      <div class="map-card" onclick="showSection('historia')"> 
+        <div class="map-icon">⏳</div> 
+        <h4>Crononautas del Saque</h4> 
+        <p>Reconstruye la historia del tenis de mesa como un detective temporal.</p> 
+      </div> 
+      <div class="map-card" onclick="showSection('reglamento')"> 
+        <div class="map-icon">📜</div> 
+        <h4>El Código del Juego</h4> 
+        <p>Domina las reglas como un sistema de decisiones éticas y estratégicas.</p> 
+      </div> 
+      <div class="map-card" onclick="showSection('equipamiento')"> 
+        <div class="map-icon">🔬</div> 
+        <h4>La Armería del Campeón</h4> 
+        <p>Analiza el equipamiento desde la física y la biomecánica.</p> 
+      </div> 
+      <div class="map-card" onclick="showSection('tecnica')"> 
+        <div class="map-icon">📐</div> 
+        <h4>La Geometría del Movimiento</h4> 
+        <p>Descompón la técnica en elementos biomecánicos aplicables.</p> 
+      </div> 
+      <div class="map-card" onclick="showSection('arbitraje')"> 
+        <div class="map-icon">⚖️</div> 
+        <h4>El Guardián de la Ética</h4> 
+        <p>Comprende el arbitraje como función de justicia deportiva.</p> 
+      </div> 
+    </div> 
+  </div> 
+</div> 
+ 
+<!-- ====================================================================== 
+     DIMENSIÓN 1: HISTORIA — CRONONAUTAS DEL SAQUE 
+     ====================================================================== --> 
+<section class="section" id="historia"> 
+  <div class="breadcrumbs"><a onclick="showSection('inicio')">Inicio</a> <span>›</span> <a onclick="showSection('mapa-nav')">Mapa</a> <span>›</span> Crononautas del Saque</div> 
+ 
+  <div class="section-badge" style="color:var(--naranja-balon);">⏳ DIMENSIÓN 1</div> 
+  <h2>Crononautas del Saque</h2> 
+  <p class="section-subtitle">«La historia no es solo lo que ocurrió: es el misterio que debemos reconstruir.» Activa tu modo detective y recorre las pistas de un deporte que nació entre tapas de caja de puros y corchos de champaña.</p> 
+ 
+  <h3>1.1. El enigma victoriano: orígenes del tenis de salón (1880-1900)</h3> 
+  <p>Imagina la Inglaterra de finales del siglo XIX. La clase alta victoriana, apasionada por el <span class="glossary-term">lawn tennis<span class="tooltip">Tenis de césped; deporte al aire libre que se popularizó en la década de 1870 y sirvió de inspiración directa para el tenis de mesa.</span></span>, busca una forma de jugar durante los meses fríos de invierno. El resultado: un experimento improvisado sobre la mesa del comedor. Se empleaban tapas de cajas de cigarros como paletas, corchos de botellas de vino redondeados como pelotas y una hilera de libros apilados a modo de red. Así nacía, sin acta de nacimiento oficial, el deporte que transformaría salas de estar en arenas de competición (International Table Tennis Federation [ITTF], s.f.).</p> 
+ 
+  <p>La primera patente conocida de un juego de acción sobre mesa corresponde al inglés David Foster, quien en 1890 registró la patente n.º 11 037, titulada <em>Parlour Table Games</em>. Este compendio incluía versiones en miniatura de tenis, cricket y fútbol. La versión de tenis se jugaba con raquetas encordadas, una pelota de caucho recubierta de tela de 30 mm y una valla de madera perimetral (ITTF, s.f.).</p> 
+ 
+  <p class="citation">«Parafraseando la documentación del museo de la ITTF, la patente de Foster constituye la primera evidencia tangible de un juego de acción de tenis sobre una mesa» (ITTF, s.f., sección History).</p> 
+ 
+  <p>Sin embargo, el investigador Alan Duke descubrió recientemente una patente anterior de Ralph Slazenger (n.º 3156, fechada el 26 de junio de 1883), que describe mecanismos de postes de red para un juego modificado que se jugaría en interiores sobre una mesa. Aunque no se encontró evidencia de que dicho juego llegara a producirse, constituye posiblemente la referencia más antigua a una versión del tenis sobre mesa (ITTF, s.f.).</p> 
+ 
+  <p>La verdadera explosión comercial llegó cuando la empresa londinense <strong>Jaques & Son</strong> lanzó su juego <em>Gossima</em> en 1891, con raquetas tipo tambor, una pelota de corcho de 50 mm y una sorprendente red de 30 cm de altura. Más tarde, en 1901, la introducción de la pelota de <span class="glossary-term">celuloide<span class="tooltip">Material plástico inflamable (nitrato de celulosa) que fue el material estándar para pelotas de tenis de mesa durante más de un siglo, hasta su prohibición por la ITTF en 2014 por razones de seguridad.</span></span> produjo el sonido característico «ping-pong», nombre que Jaques registró como marca comercial, generando la dualidad terminológica que persiste hasta hoy (ITTF, s.f.).</p> 
+ 
+  <div class="timeline"> 
+    <div class="tl-item"> 
+      <div class="tl-date">1883</div> 
+      <div class="tl-title">Patente Slazenger</div> 
+      <div class="tl-text">Primera referencia documentada a un juego de tenis adaptado para interiores sobre mesa.</div> 
+    </div> 
+    <div class="tl-item"> 
+      <div class="tl-date">1890</div> 
+      <div class="tl-title">Patente Foster — Parlour Table Games</div> 
+      <div class="tl-text">Primera patente de un juego de acción de tenis sobre mesa con equipamiento específico.</div> 
+    </div> 
+    <div class="tl-item"> 
+      <div class="tl-date">1891</div> 
+      <div class="tl-title">Gossima de Jaques & Son</div> 
+      <div class="tl-text">Primer juego comercial de tenis de mesa producido en masa por la reconocida empresa británica.</div> 
+    </div> 
+    <div class="tl-item"> 
+      <div class="tl-date">1901</div> 
+      <div class="tl-title">La pelota de celuloide</div> 
+      <div class="tl-text">Revolución material: la bola genera el «ping-pong» acústico y dispara la popularidad mundial del juego.</div> 
+    </div> 
+    <div class="tl-item"> 
+      <div class="tl-date">1926</div> 
+      <div class="tl-title">Fundación de la ITTF</div> 
+      <div class="tl-text">Ivor Montagu preside la ITTF en Berlín; se celebra el primer Campeonato Mundial en Londres.</div> 
+    </div> 
+    <div class="tl-item"> 
+      <div class="tl-date">1952</div> 
+      <div class="tl-title">Era de la esponja</div> 
+      <div class="tl-text">Las gomas con esponja revolucionan la velocidad y el efecto, transformando el estilo de juego dominante.</div> 
+    </div> 
+    <div class="tl-item"> 
+      <div class="tl-date">1971</div> 
+      <div class="tl-title">Diplomacia del Ping-Pong</div> 
+      <div class="tl-text">El equipo estadounidense visita China, utilizando el deporte como puente diplomático durante la Guerra Fría.</div> 
+    </div> 
+    <div class="tl-item"> 
+      <div class="tl-date">1988</div> 
+      <div class="tl-title">Debut olímpico — Seúl</div> 
+      <div class="tl-text">El tenis de mesa se convierte en deporte olímpico oficial en los Juegos de Seúl, Corea del Sur.</div> 
+    </div> 
+    <div class="tl-item"> 
+      <div class="tl-date">2000-2014</div> 
+      <div class="tl-title">Modernización reglamentaria</div> 
+      <div class="tl-text">Aumento de la bola a 40 mm, cambio a 11 puntos, prohibición del celuloide y transición al plástico 40+.</div> 
+    </div> 
+  </div> 
+ 
+  <h3>1.2. De la ITTF a los Juegos Olímpicos: la institucionalización</h3> 
+  <p>El 7 de diciembre de 1926, en Berlín, se fundó la <strong>International Table Tennis Federation</strong> (ITTF). El inglés Ivor Montagu fue elegido como primer presidente, y cinco días después se aprobaron la primera constitución y las reglas del deporte. Ese mismo mes, un torneo celebrado en Londres fue designado como el primer Campeonato Mundial. Austria, Checoslovaquia, Inglaterra, Alemania, Hungría, India, Suecia y Gales fueron invitados como miembros fundadores (ITTF, s.f.).</p> 
+ 
+  <p>Montagu no fue solo un administrador deportivo: fue también un reconocido cineasta y una figura intelectual del siglo XX. Su visión convirtió un pasatiempo de salón en un deporte con aspiraciones universales. La decisión de utilizar el nombre «tenis de mesa» en lugar de «ping-pong» respondió a razones legales —la marca estaba registrada por Jaques— pero también a un deseo de profesionalización y seriedad competitiva.</p> 
+ 
+  <p>La inclusión olímpica llegó en los Juegos de Seúl 1988, después de décadas de gestiones. En 1981, durante la 84.ª sesión del Comité Olímpico Internacional en Baden, el tenis de mesa fue admitido oficialmente en el programa olímpico de verano. Desde entonces, el dominio asiático —particularmente de China— ha definido la narrativa competitiva del deporte, aunque jugadores europeos como el legendario sueco Jan-Ove Waldner han logrado interrumpir esa hegemonía (ITTF, s.f.).</p> 
+ 
+  <h3>1.3. La evolución táctica: del half-volley al loop drive</h3> 
+  <p>La historia del tenis de mesa no puede comprenderse plenamente sin analizar la evolución de sus estilos tácticos. Según la investigación de Straub (2020), recopilada en la obra colectiva editada por Kondric, Paar, Kamijima y Limoochi, el juego defensivo es tan antiguo como la competición misma. En los albores del siglo XX, el <span class="glossary-term">half-volley<span class="tooltip">Golpe temprano que se ejecuta inmediatamente después del bote de la pelota, característico del estilo defensivo del tenis de mesa en sus primeros años competitivos.</span></span> era el golpe predominante: un toque puramente defensivo donde la pelota se interceptaba justo al momento del bote y rebotaba «casi por su propio impulso» (Straub, 2020, p. 3).</p> 
+ 
+  <p>No obstante, la defensa a larga distancia —el estilo que hoy asociamos con los <span class="glossary-term">choppers<span class="tooltip">Jugadores defensivos que emplean predominantemente el corte (chop) con fuerte backspin, alejados de la mesa, para neutralizar los ataques rivales.</span></span>— no surgió hasta aproximadamente 1930, tres décadas después del inicio de la competición organizada. En las décadas de 1930 y 1940, los jugadores defensivos dominaban los torneos internacionales, con figuras como Richard Bergmann, cuádruple campeón mundial, que perfeccionó técnicas como el lob defensivo (Straub, 2020).</p> 
+ 
+  <p>La revolución tecnológica de la década de 1950 alteró fundamentalmente el equilibrio táctico del deporte. La introducción de gomas con esponja, superficies adhesivas y, posteriormente, el <span class="glossary-term">loop drive<span class="tooltip">Golpe ofensivo con fuerte rotación superior (topspin) ejecutado con un movimiento ascendente del antebrazo, que se convirtió en la técnica dominante del tenis de mesa moderno a partir de los años 1960.</span></span> en los años 1960, favoreció progresivamente el juego ofensivo. Innovaciones posteriores como el <em>speed glue</em> (pegamento rápido) y la regla de los dos colores en la raqueta consolidaron la ventaja del ataque. Sin embargo, como demuestra Straub (2020), los defensores se adaptaron continuamente, encontrando contramedidas eficaces que mantienen el estilo defensivo vivo hasta la actualidad, aunque como una modalidad minoritaria pero persistente.</p> 
+ 
+  <p class="citation">Reflexión metacognitiva: ¿Por qué es importante comprender la tensión histórica entre ataque y defensa? Porque refleja un principio fundamental de la táctica deportiva: cada innovación genera una respuesta adaptativa. Como futuro profesional de la educación física, entender esta dialéctica te permitirá enseñar el tenis de mesa no como un conjunto estático de técnicas, sino como un sistema dinámico en constante evolución.</p> 
+ 
+  <h3>1.4. Cambios reglamentarios que transformaron el juego</h3> 
+  <p>Varios momentos reglamentarios han redirigido la evolución táctica del tenis de mesa. En el año 2000, la ITTF aumentó el diámetro de la pelota de 38 mm a 40 mm, buscando ralentizar el juego y hacerlo más visible para los espectadores televisivos. Simultáneamente, se redujo cada set de 21 a 11 puntos, transformando la estructura estratégica de los partidos al incrementar la presión en cada punto disputado. La prohibición del <em>speed glue</em> en 2007 y la transición definitiva del celuloide al plástico (bolas 40+) a partir de 2014 son otros hitos que reflejan cómo la regulación moldea activamente el deporte (ITTF, s.f.).</p> 
+ 
+  <div class="info-card naranja" style="margin:28px 0;"> 
+    <h5>🔍 Misión del Detective Temporal</h5> 
+    <p>Has reconstruido la línea temporal del tenis de mesa desde los salones victorianos hasta los Juegos Olímpicos. Ahora, reflexiona: ¿qué patrón descubres en la relación entre innovación tecnológica (materiales, equipamiento) y cambios reglamentarios? ¿Quién lidera la evolución del deporte: los fabricantes, los jugadores o los legisladores?</p> 
+  </div> 
+ 
+  <!-- QUIZ HISTORIA --> 
+  <div class="quiz-box"> 
+    <h4>🧪 Autoevaluación — Crononautas del Saque</h4> 
+ 
+    <p class="quiz-q">1. ¿Quién registró la primera patente de un juego de acción de tenis sobre mesa?</p> 
+    <div class="quiz-option" onclick="checkQuiz(this,'correct','q1')">a) David Foster, en 1890</div> 
+    <div class="quiz-option" onclick="checkQuiz(this,'incorrect','q1')">b) Ivor Montagu, en 1926</div> 
+    <div class="quiz-option" onclick="checkQuiz(this,'incorrect','q1')">c) Jaques & Son, en 1891</div> 
+    <div id="q1-fb-ok" class="quiz-feedback ok">¡Correcto! David Foster patentó los <em>Parlour Table Games</em> en 1890 (patente n.º 11 037).</div> 
+    <div id="q1-fb-fail" class="quiz-feedback fail">Incorrecto. La respuesta es David Foster (1890). Montagu fundó la ITTF en 1926, y Jaques lanzó el juego Gossima en 1891.</div> 
+ 
+    <p class="quiz-q">2. ¿En qué año el tenis de mesa se convirtió en deporte olímpico oficial?</p> 
+    <div class="quiz-option" onclick="checkQuiz(this,'incorrect','q2')">a) 1926</div> 
+    <div class="quiz-option" onclick="checkQuiz(this,'correct','q2')">b) 1988</div> 
+    <div class="quiz-option" onclick="checkQuiz(this,'incorrect','q2')">c) 2000</div> 
+    <div id="q2-fb-ok" class="quiz-feedback ok">¡Correcto! El debut olímpico fue en Seúl 1988.</div> 
+    <div id="q2-fb-fail" class="quiz-feedback fail">Incorrecto. El tenis de mesa debutó en los Juegos Olímpicos de Seúl, en 1988.</div> 
+ 
+    <p class="quiz-q">3. Según Straub (2020), ¿cuándo surgió la defensa a larga distancia (choppers)?</p> 
+    <div class="quiz-option" onclick="checkQuiz(this,'incorrect','q3')">a) En 1900, con el half-volley</div> 
+    <div class="quiz-option" onclick="checkQuiz(this,'correct','q3')">b) Alrededor de 1930</div> 
+    <div class="quiz-option" onclick="checkQuiz(this,'incorrect','q3')">c) En 1960, con el loop drive</div> 
+    <div id="q3-fb-ok" class="quiz-feedback ok">¡Correcto! La defensa a larga distancia surgió aproximadamente en 1930, tres décadas después del inicio competitivo.</div> 
+    <div id="q3-fb-fail" class="quiz-feedback fail">Incorrecto. Según Straub, la defensa a larga distancia apareció alrededor de 1930.</div> 
+  </div> 
+ 
+  <p style="margin-top:24px; text-align:center;"> 
+    <button class="hero-cta" onclick="earnStamp(1); showSection('reglamento');" style="font-size:.92rem; padding:12px 28px;">Dimensión completada ✓ — Ir al Código del Juego →</button> 
+  </p> 
+</section> 
+ 
+<!-- ====================================================================== 
+     DIMENSIÓN 2: REGLAMENTACIÓN — EL CÓDIGO DEL JUEGO 
+     ====================================================================== --> 
+<section class="section" id="reglamento"> 
+  <div class="breadcrumbs"><a onclick="showSection('inicio')">Inicio</a> <span>›</span> <a onclick="showSection('mapa-nav')">Mapa</a> <span>›</span> El Código del Juego</div> 
+ 
+  <div class="section-badge" style="color:var(--verde-mesa);">📜 DIMENSIÓN 2</div> 
+  <h2>El Código del Juego</h2> 
+  <p class="section-subtitle">«Las reglas no son restricciones: son el lenguaje compartido que permite que dos personas, de cualquier país, se entiendan sobre una mesa.»</p> 
+ 
+  <p>El reglamento del tenis de mesa no debe concebirse como un listado árido de prohibiciones, sino como un sistema sofisticado de decisiones éticas y estratégicas. Cada regla tiene una razón de ser: proteger la equidad, garantizar la visibilidad del juego, o equilibrar las ventajas entre estilos de juego. El Manual para Entrenadores ITTF-IPTTC Nivel 1 (Tepper, 2010) enfatiza que la comprensión profunda de las reglas es requisito indispensable para todo jugador y entrenador, pues afecta directamente las decisiones tácticas durante el juego.</p> 
+ 
+  <h3>2.1. El sistema de puntuación: aritmética de la presión</h3> 
+  <p>Un partido de tenis de mesa se juega al mejor de 5 o 7 sets (según la competición). Cada set se disputa a <strong>11 puntos</strong>, con la condición de que el ganador tenga al menos dos puntos de ventaja. Cuando el marcador alcanza un empate de 10-10 (situación denominada <span class="glossary-term">deuce<span class="tooltip">Empate a 10 puntos en un set de tenis de mesa. A partir de este momento, el servicio se alterna cada punto (en lugar de cada dos) y el ganador debe obtener 2 puntos consecutivos de ventaja.</span></span>), el servicio se alterna en cada punto —en vez de cada dos— y el set continúa hasta que un jugador obtenga dos puntos de diferencia. Esta mecánica genera una presión psicológica exponencial que distingue al tenis de mesa de otros deportes de raqueta (Tepper, 2010).</p> 
+ 
+  <p>El cambio del sistema de 21 a 11 puntos, implementado por la ITTF en 2001, fue una de las decisiones reglamentarias más debatidas de la historia del deporte. Su objetivo era hacer los partidos más breves, intensos y atractivos para la televisión, pero también alteró profundamente la estrategia: con menos puntos por set, cada error tiene un coste proporcionalmente mayor, y las remontadas exigen mayor eficiencia (ITTF, s.f.).</p> 
+ 
+  <h3>2.2. El servicio: ritual codificado</h3> 
+  <p>El saque en tenis de mesa es un acto cuidadosamente regulado. Según las Leyes del juego vigentes, recogidas en el Manual de Árbitros de la ITTF (2019), el servidor debe cumplir las siguientes condiciones fundamentales:</p> 
+ 
+  <div class="card-grid"> 
+    <div class="info-card verde"> 
+      <h5>Mano abierta y pelota visible</h5> 
+      <p>La pelota debe reposar libremente sobre la palma abierta e inmóvil de la mano libre del servidor, sin ocultarla del receptor en ningún momento. La mano debe estar por encima del nivel de la superficie de juego.</p> 
+    </div> 
+    <div class="info-card verde"> 
+      <h5>Lanzamiento vertical ≥ 16 cm</h5> 
+      <p>El servidor debe lanzar la pelota hacia arriba de manera casi vertical, sin efecto, a una altura mínima de 16 cm desde el punto más alto de la pelota. El golpe se ejecuta en la fase descendente.</p> 
+    </div> 
+    <div class="info-card verde"> 
+      <h5>Rebote doble obligatorio</h5> 
+      <p>La pelota debe rebotar primero en el campo del servidor, luego en el campo del receptor. En dobles, el saque debe ir del cuadrante derecho del servidor al cuadrante derecho del receptor (diagonal).</p> 
+    </div> 
+    <div class="info-card verde"> 
+      <h5>Alternancia de servicio</h5> 
+      <p>El servicio se cambia cada <strong>2 puntos</strong>. En situación de deuce (10-10), la alternancia pasa a cada punto, incrementando la tensión competitiva.</p> 
+    </div> 
+  </div> 
+ 
+  <h3>2.3. Faltas y situaciones especiales</h3> 
+  <p>El conocimiento de las faltas no es solo una cuestión reglamentaria, sino una herramienta estratégica. Un jugador experto sabe cuándo una acción propia o ajena cruza la línea de lo permitido. El Manual de Árbitros ITTF (2019) cataloga las siguientes situaciones clave:</p> 
+ 
+  <table class="data-table"> 
+    <thead> 
+      <tr><th>Situación</th><th>Descripción</th><th>Resultado</th></tr> 
+    </thead> 
+    <tbody> 
+      <tr><td><strong>Saque ilegal</strong></td><td>La pelota no se lanza ≥16 cm, se oculta con el cuerpo o la mano, o se lanza con efecto.</td><td>Punto para el receptor.</td></tr> 
+      <tr><td><strong>Let (re-saque)</strong></td><td>La pelota toca la red y cae en el campo contrario, o se interrumpe el juego por causa justificada.</td><td>Se repite el punto.</td></tr> 
+      <tr><td><strong>Obstrucción</strong></td><td>El jugador golpea la pelota antes de que esta cruce completamente la línea de fondo de su lado.</td><td>Punto para el oponente.</td></tr> 
+      <tr><td><strong>Toque de mesa</strong></td><td>El jugador toca la superficie de juego con la mano libre durante el rally.</td><td>Punto para el oponente.</td></tr> 
+      <tr><td><strong>Doble golpe</strong></td><td>La pelota es golpeada dos veces consecutivas por el mismo jugador.</td><td>Punto para el oponente.</td></tr> 
+      <tr><td><strong>Edge ball</strong></td><td>La pelota toca el borde superior de la superficie de juego (no el lateral de la mesa).</td><td>Punto válido para quien ejecutó el golpe.</td></tr> 
+    </tbody> 
+  </table> 
+ 
+  <h3>2.4. Reglas específicas del juego de dobles</h3> 
+  <p>El dobles introduce una capa adicional de complejidad reglamentaria y táctica. Cada pareja debe golpear la pelota de forma alternada: si el jugador A sirve y el jugador X recibe, la secuencia de golpeo será A → X → B → Y, manteniéndose rigurosamente durante todo el set. Al cambiar de set, la pareja receptora elige quién recibe primero, lo que puede alterar la dinámica táctica de la rotación (Tepper, 2010).</p> 
+ 
+  <p>En el servicio de dobles, la pelota debe cruzar en diagonal, del cuadrante derecho del servidor al cuadrante derecho del receptor. Esta restricción obliga a una colocación específica del saque y genera oportunidades tácticas distintas a las del juego individual (Manual de Árbitros ITTF, 2019).</p> 
+ 
+  <h3>2.5. Handicap y adaptaciones pedagógicas</h3> 
+  <p>Tepper (2010) propone diversas adaptaciones para entornos educativos y niveles de iniciación. Entre ellas se incluyen: jugar con ventaja de puntos para equilibrar niveles dispares, utilizar pelotas de mayor tamaño para facilitar el control inicial, reducir el área de juego para trabajar la precisión, y modificar las reglas de servicio para simplificar la introducción del gesto técnico. Estas adaptaciones no violan el espíritu del reglamento, sino que lo flexibilizan con propósitos pedagógicos, un principio fundamental de la enseñanza constructivista en educación física.</p> 
+ 
+  <!-- SIMULADOR DE DECISIONES ARBITRALES --> 
+  <div class="simulator"> 
+    <h4>⚖️ Simulador de Decisiones Arbitrales</h4> 
+    <p style="font-size:.9rem; margin-bottom:16px;">Lee el escenario y decide: ¿es punto, falta o let?</p> 
+ 
+    <div id="sim-scenarios"> 
+      <div class="scenario" data-current="true"> 
+        <div class="scenario-text"> 
+          <strong>Escenario 1:</strong> El servidor lanza la pelota con la mano cerrada y la golpea a una altura de 12 cm. La pelota entra correctamente en el campo contrario. ¿Cuál es tu decisión? 
+        </div> 
+        <div class="decision-btns"> 
+          <button class="decision-btn" onclick="checkDecision(this, false, 'Falta: la pelota se ocultó (mano cerrada) y no alcanzó los 16 cm reglamentarios. Punto para el receptor.')">Punto válido</button> 
+          <button class="decision-btn" onclick="checkDecision(this, true, 'Correcto. Dos infracciones: mano no abierta y lanzamiento inferior a 16 cm. Punto para el receptor.')">Falta de saque</button> 
+          <button class="decision-btn" onclick="checkDecision(this, false, 'No procede let: no hubo toque de red ni interrupción justificada. Es falta de saque.')">Let (re-saque)</button> 
+        </div> 
+        <div class="quiz-feedback" id="sim1-fb"></div> 
+      </div> 
+ 
+      <div class="scenario" style="display:none; margin-top:20px;"> 
+        <div class="scenario-text"> 
+          <strong>Escenario 2:</strong> Durante un rally intenso, la pelota golpea el borde superior (arista) de la mesa del receptor y cambia de dirección drásticamente. El receptor no logra devolverla. ¿Cuál es tu decisión? 
+        </div> 
+        <div class="decision-btns"> 
+          <button class="decision-btn" onclick="checkDecision(this, true, 'Correcto. El edge ball (toque del borde superior de la superficie) es un punto válido, aunque frustrante para el receptor.')">Punto válido (edge ball)</button> 
+          <button class="decision-btn" onclick="checkDecision(this, false, 'Incorrecto. El borde superior de la mesa es parte de la superficie de juego. El punto es válido.')">Falta</button> 
+          <button class="decision-btn" onclick="checkDecision(this, false, 'No procede let en esta situación. El toque del borde es punto legítimo.')">Let (re-saque)</button> 
+        </div> 
+        <div class="quiz-feedback" id="sim2-fb"></div> 
+      </div> 
+ 
+      <div class="scenario" style="display:none; margin-top:20px;"> 
+        <div class="scenario-text"> 
+          <strong>Escenario 3:</strong> El servidor ejecuta un saque legal. La pelota roza la cinta de la red en su trayectoria, luego bota en el campo del receptor. ¿Cuál es tu decisión? 
+        </div> 
+        <div class="decision-btns"> 
+          <button class="decision-btn" onclick="checkDecision(this, false, 'Incorrecto. Si la pelota toca la red durante el saque y cae en el campo rival, es un let.')">Punto válido</button> 
+          <button class="decision-btn" onclick="checkDecision(this, false, 'No es falta: la pelota entró correctamente. Es un let por toque de red en el servicio.')">Falta de saque</button> 
+          <button class="decision-btn" onclick="checkDecision(this, true, 'Correcto. El toque de red durante el servicio, con pelota que entra correctamente, produce un let: se repite el punto.')">Let (re-saque)</button> 
+        </div> 
+        <div class="quiz-feedback" id="sim3-fb"></div> 
+      </div> 
+    </div> 
+    <button class="hero-cta" style="font-size:.85rem; padding:10px 22px; margin-top:16px; display:none;" id="next-scenario-btn" onclick="nextScenario()">Siguiente escenario →</button> 
+  </div> 
+ 
+  <p style="margin-top:24px; text-align:center;"> 
+    <button class="hero-cta" onclick="earnStamp(2); showSection('equipamiento');" style="font-size:.92rem; padding:12px 28px;">Dimensión completada ✓ — Ir a la Armería del Campeón →</button> 
+  </p> 
+</section> 
+ 
+<!-- ====================================================================== 
+     DIMENSIÓN 3: EQUIPAMIENTO — LA ARMERÍA DEL CAMPEÓN 
+     ====================================================================== --> 
+<section class="section" id="equipamiento"> 
+  <div class="breadcrumbs"><a onclick="showSection('inicio')">Inicio</a> <span>›</span> <a onclick="showSection('mapa-nav')">Mapa</a> <span>›</span> La Armería del Campeón</div> 
+ 
+  <div class="section-badge" style="color:#60A5FA;">🔬 DIMENSIÓN 3</div> 
+  <h2>La Armería del Campeón</h2> 
+  <p class="section-subtitle">«Detrás de cada golpe maestro hay una ecuación de física, materiales y biomecánica. Bienvenido al laboratorio donde la ciencia encuentra al deporte.»</p> 
+ 
+  <p>El equipamiento en el tenis de mesa no es un simple accesorio: es una extensión del jugador que determina el tipo de juego posible. Pradas de la Fuente (2009), en su obra <em>Metodología del tenis de mesa</em>, dedica un capítulo fundamental al análisis del material deportivo, abordándolo no solo desde la perspectiva descriptiva sino desde la física y la biomecánica aplicadas. Comprender el equipamiento es, por tanto, comprender las leyes que gobiernan la trayectoria, la velocidad y la rotación de la pelota.</p> 
+ 
+  <h3>3.1. La raqueta: anatomía de una herramienta de precisión</h3> 
+  <p>La raqueta de tenis de mesa (también llamada «pala» o «paleta» según la región) se compone de tres elementos estructurales: el <strong>mango</strong>, la <strong>madera</strong> (blade) y las <strong>gomas</strong> (rubbers). Según la normativa ITTF, al menos el 85 % del grosor total de la hoja debe ser de madera natural, aunque se permiten capas intermedias de materiales compuestos como fibra de carbono, aramida o fibra de vidrio, que modifican la rigidez y la velocidad de respuesta (Pradas de la Fuente, 2009).</p> 
+ 
+  <h4>Clasificación de las maderas</h4> 
+  <p>Las maderas se clasifican según su comportamiento dinámico en tres categorías principales que corresponden a estilos de juego diferenciados: las <strong>maderas ofensivas</strong> presentan alta velocidad y menor control, con más capas (generalmente 5 a 7) y frecuentemente incluyen fibras sintéticas; las <strong>maderas defensivas</strong> priorizan el control sobre la velocidad, con menos capas y mayor flexibilidad que absorbe la energía del impacto; y las <strong>maderas allround</strong> ofrecen un equilibrio intermedio, ideales para jugadores en formación que aún definen su estilo de juego (Pradas de la Fuente, 2009).</p> 
+ 
+  <h4>Tipos de gomas</h4> 
+  <p>Las gomas constituyen el elemento que mayor incidencia tiene sobre el comportamiento de la pelota al contacto. Pradas de la Fuente (2009) establece una clasificación detallada que todo jugador y entrenador debe dominar:</p> 
+ 
+  <table class="data-table"> 
+    <thead> 
+      <tr><th>Tipo de goma</th><th>Características</th><th>Efecto dominante</th><th>Estilo de juego</th></tr> 
+    </thead> 
+    <tbody> 
+      <tr><td><strong>Lisa (inverted) con esponja</strong></td><td>Superficie lisa orientada al exterior; alta adherencia. Esponja de grosor variable (1,0-2,2 mm).</td><td>Máximo <span class="glossary-term">topspin<span class="tooltip">Rotación superior de la pelota, que la hace caer más rápidamente sobre la mesa y acelerar al rebotar. Se produce al frotar la pelota de abajo hacia arriba con la raqueta.</span></span> y control del efecto.</td><td>Ofensivo moderno.</td></tr> 
+      <tr><td><strong>Picos cortos (short pips-out)</strong></td><td>Picos orientados al exterior; menor sensibilidad al efecto entrante.</td><td>Golpeo plano, contraataque rápido.</td><td>Ofensivo directo, bloqueo activo.</td></tr> 
+      <tr><td><strong>Picos largos (long pips)</strong></td><td>Picos largos y flexibles que invierten el efecto del oponente.</td><td>Inversión del spin rival; efecto impredecible.</td><td>Defensivo, variación.</td></tr> 
+      <tr><td><strong>Antispin</strong></td><td>Superficie extremadamente lisa y resbaladiza, con mínima fricción.</td><td>Anulación casi total del efecto entrante.</td><td>Defensivo especializado.</td></tr> 
+    </tbody> 
+  </table> 
+ 
+  <p>El espesor de la esponja influye directamente en la velocidad y el control: esponjas más gruesas (2,0-2,2 mm, el máximo permitido por la ITTF) generan mayor velocidad y catapultan la pelota con más energía, mientras que esponjas más delgadas (1,0-1,5 mm) ofrecen mayor sensibilidad y control, adecuadas para jugadores con técnica refinada de colocación (Pradas de la Fuente, 2009).</p> 
+ 
+  <h3>3.2. La mesa: geometría reglamentaria</h3> 
+  <p>Las dimensiones de la mesa de juego están estrictamente definidas por la ITTF para garantizar uniformidad competitiva global. La superficie de juego debe medir <strong>2,74 m de largo × 1,525 m de ancho</strong>, ubicada a una altura de <strong>0,76 m</strong> del suelo. El material debe ser de madera o derivados que produzcan un rebote uniforme de aproximadamente 23 cm cuando la pelota se deja caer desde una altura de 30 cm (Pradas de la Fuente, 2009).</p> 
+ 
+  <p>El color de la superficie debe ser <strong>azul oscuro o verde oscuro</strong>, mate, con una línea blanca lateral de 2 cm de ancho que delimita el perímetro y, para el juego de dobles, una línea central blanca de 3 mm que divide cada mitad en dos cuadrantes simétricos. La red, que divide la mesa longitudinalmente, debe tener una altura de <strong>15,25 cm</strong> y sobresalir igualmente por ambos lados de la mesa (Pradas de la Fuente, 2009; Manual de Árbitros ITTF, 2019).</p> 
+ 
+  <h3>3.3. La pelota: esfera de precisión milimétrica</h3> 
+  <p>La pelota de tenis de mesa actual debe cumplir especificaciones rigurosas: un diámetro de <strong>40 mm</strong> (la especificación «40+» indica pelotas que pueden medir ligeramente más debido al proceso de fabricación sin costura), un peso de <strong>2,67 g</strong> (±0,03 g), y una esfericidad casi perfecta. Tras la prohibición del celuloide por razones de seguridad (material altamente inflamable), todas las pelotas de competición se fabrican ahora en plástico (poli) de alta calidad (Pradas de la Fuente, 2009; ITTF, s.f.).</p> 
+ 
+  <p>La clasificación por estrellas indica la calidad de fabricación: las pelotas de <strong>3 estrellas</strong> cumplen los estándares más exigentes de esfericidad, rebote y durabilidad, y son las únicas aprobadas para competición oficial. Las pelotas de 1 y 2 estrellas, con mayores tolerancias, se destinan al entrenamiento y la práctica recreativa.</p> 
+ 
+  <p>Desde la perspectiva de la física, el comportamiento de la pelota en vuelo se rige en gran medida por el <span class="glossary-term">efecto Magnus<span class="tooltip">Fenómeno físico por el cual una esfera en rotación experimenta una fuerza perpendicular a su dirección de movimiento, provocando curvatura en la trayectoria. Es el principio fundamental que explica el topspin, backspin y sidespin en el tenis de mesa.</span></span>: cuando la pelota gira (topspin, backspin, sidespin), la diferencia de velocidad del aire entre sus hemisferios genera una fuerza perpendicular a la trayectoria, curvando su vuelo de manera predecible para quien comprende la física subyacente (Pradas de la Fuente, 2009).</p> 
+ 
+  <h3>3.4. Indumentaria personal</h3> 
+  <p>El equipamiento corporal del jugador también está regulado, aunque con mayor flexibilidad que los implementos de juego. Los elementos principales comprenden el calzado y la vestimenta deportiva.</p> 
+ 
+  <p>El <strong>calzado</strong> específico para tenis de mesa se caracteriza por una suela no marcante (que no deja rastro en el suelo), perfil bajo para maximizar la estabilidad lateral, y un patrón de agarre multidireccional que permite los rápidos cambios de dirección y los desplazamientos laterales (shuffles) que el juego exige. La amortiguación es ligera para mantener la sensibilidad de contacto con el suelo (Pradas de la Fuente, 2009).</p> 
+ 
+  <p>La <strong>vestimenta</strong> debe ser transpirable, de colores que no se confundan con el color de la pelota (evitando blanco o naranja puros cuando se juega con pelotas de esos colores), y suficientemente holgada para no restringir el movimiento pero sin exceso de tela que pueda interferir con la biomecánica del golpe. En competición, la camiseta debe llevar el dorsal identificativo y cumplir con las regulaciones de publicidad de la ITTF. Accesorios como toallas de secado, fundas protectoras para la raqueta y cintas de edge (protección para el borde de la raqueta) completan el equipamiento personal del jugador competitivo (Pradas de la Fuente, 2009).</p> 
+ 
+  <div class="info-card" style="border-left-color:#60A5FA; margin:28px 0;"> 
+    <h5>🔬 Concepto del Laboratorio de Física</h5> 
+    <p>Imagina un simulador interactivo donde, mediante controles deslizantes, pudieras modificar variables como: grosor de la esponja (1,0 a 2,2 mm), tipo de goma (lisa, picos cortos, picos largos), ángulo de contacto de la raqueta (0° a 90°), y velocidad del swing. El resultado mostraría la trayectoria simulada de la pelota: su curvatura (efecto Magnus), velocidad de vuelo, punto de bote y ángulo de rebote. Este ejercicio mental —que podría implementarse como simulación digital— ilustra cómo cada decisión de equipamiento altera radicalmente las posibilidades tácticas del jugador.</p> 
+  </div> 
+ 
+  <!-- QUIZ EQUIPAMIENTO --> 
+  <div class="quiz-box"> 
+    <h4>🧪 Autoevaluación — La Armería del Campeón</h4> 
+ 
+    <p class="quiz-q">1. ¿Cuál es la altura reglamentaria de la red de tenis de mesa?</p> 
+    <div class="quiz-option" onclick="checkQuiz(this,'incorrect','q4')">a) 12,50 cm</div> 
+    <div class="quiz-option" onclick="checkQuiz(this,'correct','q4')">b) 15,25 cm</div> 
+    <div class="quiz-option" onclick="checkQuiz(this,'incorrect','q4')">c) 17,00 cm</div> 
+    <div id="q4-fb-ok" class="quiz-feedback ok">¡Correcto! La red debe medir exactamente 15,25 cm de altura.</div> 
+    <div id="q4-fb-fail" class="quiz-feedback fail">Incorrecto. La altura reglamentaria de la red es 15,25 cm.</div> 
+ 
+    <p class="quiz-q">2. ¿Qué fenómeno físico explica la curvatura de la pelota con efecto?</p> 
+    <div class="quiz-option" onclick="checkQuiz(this,'incorrect','q5')">a) Principio de Bernoulli exclusivamente</div> 
+    <div class="quiz-option" onclick="checkQuiz(this,'correct','q5')">b) Efecto Magnus</div> 
+    <div class="quiz-option" onclick="checkQuiz(this,'incorrect','q5')">c) Ley de Newton de acción y reacción</div> 
+    <div id="q5-fb-ok" class="quiz-feedback ok">¡Correcto! El efecto Magnus genera una fuerza lateral sobre la esfera en rotación.</div> 
+    <div id="q5-fb-fail" class="quiz-feedback fail">Incorrecto. El efecto Magnus es el fenómeno principal que explica la curvatura de la pelota en rotación.</div> 
+ 
+    <p class="quiz-q">3. ¿Cuál es el espesor máximo de esponja permitido por la ITTF?</p> 
+    <div class="quiz-option" onclick="checkQuiz(this,'incorrect','q6')">a) 1,5 mm</div> 
+    <div class="quiz-option" onclick="checkQuiz(this,'correct','q6')">b) 2,2 mm (máx. 4,0 mm total incluyendo goma)</div> 
+    <div class="quiz-option" onclick="checkQuiz(this,'incorrect','q6')">c) 3,0 mm</div> 
+    <div id="q6-fb-ok" class="quiz-feedback ok">¡Correcto! El grosor máximo de la esponja no debe superar los 2,2 mm.</div> 
+    <div id="q6-fb-fail" class="quiz-feedback fail">Incorrecto. El espesor máximo de esponja es de 2,2 mm.</div> 
+  </div> 
+ 
+  <p style="margin-top:24px; text-align:center;"> 
+    <button class="hero-cta" onclick="earnStamp(3); showSection('tecnica');" style="font-size:.92rem; padding:12px 28px;">Dimensión completada ✓ — Ir a la Geometría del Movimiento →</button> 
+  </p> 
+</section> 
+ 
+<!-- ====================================================================== 
+     DIMENSIÓN 4: TÉCNICA — LA GEOMETRÍA DEL MOVIMIENTO 
+     ====================================================================== --> 
+<section class="section" id="tecnica"> 
+  <div class="breadcrumbs"><a onclick="showSection('inicio')">Inicio</a> <span>›</span> <a onclick="showSection('mapa-nav')">Mapa</a> <span>›</span> La Geometría del Movimiento</div> 
+ 
+  <div class="section-badge" style="color:#A855F7;">📐 DIMENSIÓN 4</div> 
+  <h2>La Geometría del Movimiento</h2> 
+  <p class="section-subtitle">«Cada golpe es una ecuación biomecánica: ángulo, velocidad, punto de contacto y transferencia de peso. Dominar la técnica es resolver esa ecuación con el cuerpo.»</p> 
+ 
+  <p>La fundamentación técnica del tenis de mesa se estructura como una progresión didáctica que va desde la posición básica de guardia hasta los golpes avanzados con efecto. El Manual para Entrenadores ITTF-IPTTC Nivel 1 (Tepper, 2010) establece esta secuencia como el marco de referencia internacional para la enseñanza del deporte, enfatizando que cada elemento técnico debe comprenderse como un sistema biomecánico integrado, no como movimientos aislados.</p> 
+ 
+  <h3>4.1. Posición de guardia (Ready Position)</h3> 
+  <p>La posición de guardia constituye el punto de partida y de retorno de toda acción técnica. Es la «posición cero» desde la cual el jugador puede reaccionar con igual eficacia hacia cualquier dirección. Tepper (2010) define sus componentes esenciales con la siguiente progresión biomecánica:</p> 
+ 
+  <div class="technique-step"> 
+    <div class="step-num">1</div> 
+    <div class="step-content"> 
+      <h5>Base de sustentación</h5> 
+      <p>Pies separados ligeramente más que la anchura de los hombros, con el peso distribuido sobre la parte anterior del pie (metatarsos). Los talones permanecen ligeramente elevados del suelo, lo que permite una activación más rápida de los músculos de la pierna para los desplazamientos.</p> 
+      <div class="error-box">Apoyar todo el peso sobre los talones. Esto retrasa significativamente el tiempo de reacción ante pelotas rápidas.</div> 
+      <div class="correct-box">Mantener el peso sobre los metatarsos con talones ligeramente levantados, rodillas flexionadas, como un resorte listo para dispararse.</div> 
+    </div> 
+  </div> 
+  <div class="technique-step"> 
+    <div class="step-num">2</div> 
+    <div class="step-content"> 
+      <h5>Flexión de rodillas y caderas</h5> 
+      <p>Las rodillas se flexionan aproximadamente 20-30 grados, con las caderas igualmente flexionadas para inclinar ligeramente el tronco hacia adelante. El centro de gravedad baja, proporcionando estabilidad y capacidad de aceleración. La distribución del peso es predominantemente frontal (60 % adelante, 40 % atrás) (Tepper, 2010).</p> 
+      <div class="error-box">Mantener las piernas extendidas y el tronco erguido. Esto eleva el centro de gravedad y reduce la capacidad de respuesta lateral.</div> 
+    </div> 
+  </div> 
+  <div class="technique-step"> 
+    <div class="step-num">3</div> 
+    <div class="step-content"> 
+      <h5>Posición de la raqueta</h5> 
+      <p>La raqueta se sostiene frente al cuerpo, a la altura del ombligo o ligeramente por encima, con el codo flexionado a unos 90 grados y separado del cuerpo. El ángulo de la raqueta respecto a la horizontal (ángulo de apertura) es de aproximadamente 45-60 grados para estar preparado tanto para golpes de derecha como de revés (Tepper, 2010).</p> 
+      <div class="correct-box">Raqueta centrada frente al cuerpo, no desplazada hacia la derecha ni hacia la izquierda, para minimizar el tiempo de respuesta en ambas direcciones.</div> 
+    </div> 
+  </div> 
+ 
+  <h3>4.2. El saque: la primera arma táctica</h3> 
+  <p>El saque es el único momento del juego en que el jugador tiene control absoluto sobre la pelota. Tepper (2010) describe cuatro tipos fundamentales de servicio, cada uno con funciones tácticas diferenciadas:</p> 
+ 
+  <div class="card-grid"> 
+    <div class="info-card"> 
+      <h5>Saque plano (flat serve)</h5> 
+      <p>Sin efecto significativo. Se utiliza para velocidad y sorpresa posicional. La raqueta contacta la pelota en su parte posterior, perpendicular a la trayectoria deseada. Función táctica: acelerar el ritmo del inicio del rally.</p> 
+    </div> 
+    <div class="info-card naranja"> 
+      <h5>Saque con topspin</h5> 
+      <p>La raqueta frota la pelota de abajo hacia arriba, generando rotación superior. La pelota tiende a «saltar» hacia adelante al rebotar. Función táctica: obligar al receptor a levantar su raqueta, exponiendo la pelota a un contraataque alto.</p> 
+    </div> 
+    <div class="info-card verde"> 
+      <h5>Saque con backspin</h5> 
+      <p>La raqueta frota la pelota de arriba hacia abajo, generando rotación inferior. La pelota tiende a «flotar» y rebotar bajo. Función táctica: forzar errores en la red o recepciones altas que pueden atacarse.</p> 
+    </div> 
+    <div class="info-card" style="border-left-color:#A855F7;"> 
+      <h5>Saque con sidespin</h5> 
+      <p>La raqueta frota la pelota lateralmente, generando curvatura horizontal en la trayectoria. Función táctica: desviar la pelota del centro del receptor, creando ángulos de apertura para el tercer golpe.</p> 
+    </div> 
+  </div> 
+ 
+  <p>Las fases del saque se descomponen en: <strong>preparación</strong> (posición del cuerpo, mano libre con pelota visible), <strong>lanzamiento</strong> (vertical, ≥16 cm), <strong>contacto</strong> (el momento en que la raqueta toca la pelota en su fase descendente, determinando el tipo de efecto), y <strong>seguimiento</strong> (continuación del movimiento del brazo que asegura la consistencia direccional). La visibilidad del saque —mandato reglamentario— exige que el cuerpo del servidor no oculte la pelota al receptor en ningún momento del gesto (Tepper, 2010; Manual de Árbitros ITTF, 2019).</p> 
+ 
+  <h3>4.3. Recepción del saque (Receive)</h3> 
+  <p>La recepción es, según Tepper (2010), la habilidad técnica que más diferencia a los jugadores de nivel intermedio de los avanzados. Implica tres subprocesos simultáneos: <strong>lectura del saque</strong> (identificar el tipo y cantidad de efecto observando el gesto del servidor y la trayectoria inicial), <strong>ajuste de pies</strong> (posicionamiento óptimo mediante desplazamiento lateral), y <strong>elección del golpe de recepción</strong>, que varía según el tipo de saque detectado:</p> 
+ 
+  <p>Ante un saque con backspin corto, la respuesta técnica habitual es el <span class="glossary-term">push<span class="tooltip">Golpe defensivo de corto recorrido que se ejecuta sobre la mesa, contactando la pelota en su hemisferio inferior para devolverla con backspin. Se utiliza especialmente para recepciones de saques cortos con rotación inferior.</span></span> (devolución con backspin controlado). Ante un saque largo o con topspin, se responde con un drive de contraataque. Ante un saque medio con efecto ambiguo, el <span class="glossary-term">flick<span class="tooltip">Golpe ofensivo de muñeca que se ejecuta sobre la mesa contra pelotas cortas. Requiere una acción rápida de pronación del antebrazo y un contacto preciso, generando velocidad desde un espacio mínimo de recorrido.</span></span> —un golpe agresivo de muñeca sobre la mesa— representa una opción avanzada de alta eficacia (Tepper, 2010).</p> 
+ 
+  <h3>4.4. Drive de derecha (Forehand Drive)</h3> 
+  <p>El drive de derecha es el golpe fundacional del juego ofensivo. Tepper (2010) descompone su mecánica en los siguientes elementos biomecánicos esenciales:</p> 
+ 
+  <div class="technique-step"> 
+    <div class="step-num">1</div> 
+    <div class="step-content"> 
+      <h5>Preparación: rotación del tronco</h5> 
+      <p>Desde la posición de guardia, el jugador rota el tronco y los hombros hacia la derecha (para diestros), transfiriendo el peso a la pierna trasera (derecha). La raqueta se lleva atrás a la altura de la cadera, con el codo flexionado. Este movimiento almacena energía elástica en la cadena cinética.</p> 
+    </div> 
+  </div> 
+  <div class="technique-step"> 
+    <div class="step-num">2</div> 
+    <div class="step-content"> 
+      <h5>Golpeo: transferencia de peso</h5> 
+      <p>El movimiento se inicia desde las piernas: el peso se transfiere de la pierna trasera a la delantera (izquierda) mediante una rotación de caderas. El brazo acompaña este movimiento, con el antebrazo acelerando hacia adelante. El punto de contacto óptimo es frente al cuerpo, a la altura de la cadera, cuando la pelota está en la fase ascendente o en el punto más alto de su rebote (Tepper, 2010).</p> 
+      <div class="error-box">Golpear con el brazo únicamente, sin rotación de caderas ni transferencia de peso. Esto reduce drásticamente la potencia y la consistencia.</div> 
+      <div class="correct-box">Iniciar el movimiento desde los pies, caderas y tronco, dejando que el brazo sea el eslabón final de la cadena cinética.</div> 
+    </div> 
+  </div> 
+  <div class="technique-step"> 
+    <div class="step-num">3</div> 
+    <div class="step-content"> 
+      <h5>Seguimiento (follow-through)</h5> 
+      <p>Tras el contacto, la raqueta continúa su trayectoria hacia adelante y ligeramente hacia arriba, terminando aproximadamente a la altura de la frente. Este seguimiento no es decorativo: asegura la dirección y profundidad del golpe, y prepara la desaceleración controlada del brazo (Tepper, 2010).</p> 
+    </div> 
+  </div> 
+ 
+  <h3>4.5. Revés (Backhand)</h3> 
+  <p>El golpe de revés presenta dos variantes fundamentales con mecánicas diferenciadas. El <strong>revés de drive</strong> (backhand drive) se ejecuta principalmente con el antebrazo, manteniendo el codo relativamente fijo como eje de rotación. La muñeca debe mantenerse estable, sin movimientos laterales que comprometan la precisión. A diferencia del golpe de derecha, el revés involucra menor rotación del tronco y depende más de la velocidad del antebrazo y la precisión del ángulo de la raqueta (Tepper, 2010).</p> 
+ 
+  <p>El <strong>revés de bloqueo</strong> (backhand block) es un golpe defensivo-reactivo donde la raqueta se posiciona frente al cuerpo con un ángulo cerrado (inclinada hacia la mesa) para neutralizar golpes potentes del oponente. La energía del golpe rival se redirige con mínima acción muscular propia, requiriendo una muñeca extremadamente estable y una lectura anticipada de la velocidad y el efecto del golpe entrante (Tepper, 2010).</p> 
+ 
+  <h3>4.6. Desplazamientos (Footwork)</h3> 
+  <p>El juego de pies es el componente técnico que conecta todos los golpes entre sí. Sin un footwork eficiente, incluso la técnica de golpeo más refinada se vuelve ineficaz. Tepper (2010) identifica tres patrones fundamentales de desplazamiento:</p> 
+ 
+  <div class="card-grid"> 
+    <div class="info-card"> 
+      <h5>Desplazamiento lateral (Shuffle step)</h5> 
+      <p>Movimiento lateral sin cruzar los pies. El pie más cercano a la dirección de desplazamiento se mueve primero, seguido por el otro pie que «cierra» la base. Es el patrón más frecuente: cubre distancias cortas con máxima estabilidad y rapidez de recuperación.</p> 
+    </div> 
+    <div class="info-card verde"> 
+      <h5>Paso cruzado (Crossover step)</h5> 
+      <p>Para cubrir distancias mayores, un pie cruza por delante o por detrás del otro. Genera mayor alcance pero sacrifica estabilidad momentáneamente. Se utiliza para alcanzar pelotas colocadas en ángulos extremos.</p> 
+    </div> 
+    <div class="info-card naranja"> 
+      <h5>Recuperación al centro</h5> 
+      <p>Tras cada golpe, el jugador debe retornar a una posición central (posición de guardia) para estar equidistante de las posibles respuestas del oponente. La velocidad de recuperación es un indicador clave del nivel del jugador.</p> 
+    </div> 
+  </div> 
+ 
+  <p class="citation">Reflexión metacognitiva: ¿Por qué es esencial dominar el footwork antes de perfeccionar los golpes avanzados? Porque en el tenis de mesa, la calidad del golpe depende en un 70 % de la posición del cuerpo respecto a la pelota. Un footwork deficiente convierte cualquier golpe en una improvisación; uno eficiente transforma cada golpe en una ejecución óptima (Tepper, 2010).</p> 
+ 
+  <!-- CHECKLIST AUTO-EVALUACIÓN --> 
+  <div class="quiz-box"> 
+    <h4>📋 Modo Entrenador Virtual — Checklist de Autoevaluación</h4> 
+    <p style="font-size:.9rem; margin-bottom:14px;">Marca cada elemento que puedas ejecutar correctamente en tu práctica:</p> 
+    <div class="checklist"> 
+      <div class="check-item"><input type="checkbox"> Mantengo el peso sobre los metatarsos en la posición de guardia.</div> 
+      <div class="check-item"><input type="checkbox"> Mis rodillas están flexionadas 20-30° en la posición base.</div> 
+      <div class="check-item"><input type="checkbox"> Mi raqueta está centrada frente al cuerpo, no desplazada a un lado.</div> 
+      <div class="check-item"><input type="checkbox"> En el drive de derecha, inicio el movimiento desde las piernas y caderas, no solo con el brazo.</div> 
+      <div class="check-item"><input type="checkbox"> El punto de contacto del drive está frente a mi cuerpo, a la altura de la cadera.</div> 
+      <div class="check-item"><input type="checkbox"> El seguimiento (follow-through) termina a la altura de mi frente.</div> 
+      <div class="check-item"><input type="checkbox"> En el revés de bloqueo, mantengo la muñeca estable y el ángulo cerrado.</div> 
+      <div class="check-item"><input type="checkbox"> Utilizo el shuffle step como desplazamiento primario (no cruzo los pies).</div> 
+      <div class="check-item"><input type="checkbox"> Retorno al centro (posición de guardia) después de cada golpe.</div> 
+      <div class="check-item"><input type="checkbox"> Puedo identificar el tipo de efecto del saque rival antes de recibir.</div> 
+    </div> 
+  </div> 
+ 
+  <p style="margin-top:24px; text-align:center;"> 
+    <button class="hero-cta" onclick="earnStamp(4); showSection('arbitraje');" style="font-size:.92rem; padding:12px 28px;">Dimensión completada ✓ — Ir al Guardián de la Ética →</button> 
+  </p> 
+</section> 
+ 
+<!-- ====================================================================== 
+     DIMENSIÓN 5: ARBITRAJE — EL GUARDIÁN DE LA ÉTICA 
+     ====================================================================== --> 
+<section class="section" id="arbitraje"> 
+  <div class="breadcrumbs"><a onclick="showSection('inicio')">Inicio</a> <span>›</span> <a onclick="showSection('mapa-nav')">Mapa</a> <span>›</span> El Guardián de la Ética</div> 
+ 
+  <div class="section-badge" style="color:#F87171;">⚖️ DIMENSIÓN 5</div> 
+  <h2>El Guardián de la Ética</h2> 
+  <p class="section-subtitle">«El árbitro no es un juez punitivo: es el garante de que el mérito, y solo el mérito, determine al ganador. Comprender su función es comprender la esencia ética del deporte.»</p> 
+ 
+  <p>El arbitraje en el tenis de mesa va mucho más allá de contar puntos y señalar faltas. Constituye una función de justicia deportiva y gestión integral de la competición que exige conocimiento técnico profundo, ecuanimidad emocional y habilidades de comunicación no verbal. El Manual de Árbitros de la ITTF (julio 2019), documento rector de la formación arbitral internacional, establece los principios, procedimientos y criterios de decisión que rigen esta labor fundamental.</p> 
+ 
+  <h3>5.1. La jerarquía arbitral: un sistema de responsabilidades</h3> 
+  <p>La estructura arbitral del tenis de mesa se organiza en niveles funcionales con responsabilidades claramente diferenciadas, según el Manual de Árbitros ITTF (2019):</p> 
+ 
+  <div class="card-grid"> 
+    <div class="info-card rojo"> 
+      <h5>Árbitro de mesa (Umpire)</h5> 
+      <p>Es el oficial principal de cada mesa individual. Toma las decisiones inmediatas sobre el desarrollo del juego: señala puntos, faltas, lets, y administra las tarjetas disciplinarias. Tiene autoridad plena sobre su mesa asignada durante el transcurso del partido.</p> 
+    </div> 
+    <div class="info-card rojo"> 
+      <h5>Asistente del árbitro (Assistant Umpire)</h5> 
+      <p>Se sitúa al lado opuesto del árbitro principal. Su función primaria es verificar la legalidad de los saques (especialmente el lanzamiento vertical ≥16 cm y la visibilidad), controlar el cronómetro en caso de regla de aceleración, y apoyar al umpire en decisiones dudosas como el edge ball.</p> 
+    </div> 
+    <div class="info-card rojo"> 
+      <h5>Referee del torneo</h5> 
+      <p>Máxima autoridad arbitral del evento. Supervisa a todos los umpires, resuelve apelaciones, gestiona la asignación de mesas y árbitros, y toma decisiones sobre situaciones no contempladas explícitamente en las reglas. Su criterio prevalece sobre el de cualquier otro oficial.</p> 
+    </div> 
+  </div> 
+ 
+  <h3>5.2. Procedimientos operativos del árbitro</h3> 
+  <p>Antes de cada partido, el árbitro debe ejecutar una secuencia protocolaria establecida. El <strong>toss</strong> (sorteo) se realiza mediante una moneda o pelota oculta, otorgando al ganador la elección entre servir primero, recibir primero o elegir el lado de la mesa. El perdedor del sorteo recibe la opción que queda. Este procedimiento aparentemente simple tiene implicaciones estratégicas significativas, pues algunos jugadores prefieren servir primero para imponer su ritmo desde el inicio (Manual de Árbitros ITTF, 2019).</p> 
+ 
+  <p>La <strong>anotación del marcador</strong> debe realizarse de manera visible y comprensible, actualizándose inmediatamente después de cada punto. El árbitro señala con la mano extendida hacia el lado del jugador que anotó, y anuncia verbalmente el marcador (primero el puntaje del servidor). La comunicación no verbal es esencial: el lenguaje corporal del árbitro debe transmitir autoridad serena, sin emociones que sugieran parcialidad (Manual de Árbitros ITTF, 2019).</p> 
+ 
+  <h3>5.3. Sistema disciplinario: tarjetas y sanciones</h3> 
+  <p>El sistema de tarjetas en tenis de mesa funciona como una escala progresiva de sanciones diseñada para gestionar conductas antideportivas sin interrumpir innecesariamente el flujo del juego:</p> 
+ 
+  <table class="data-table"> 
+    <thead> 
+      <tr><th>Tarjeta</th><th>Significado</th><th>Consecuencia</th></tr> 
+    </thead> 
+    <tbody> 
+      <tr><td style="background:#FEF3C7; font-weight:700;">🟨 Amarilla</td><td>Advertencia formal por conducta antideportiva (retrasos, gestos inapropiados, lenguaje ofensivo moderado).</td><td>Sin penalización en el marcador. Se registra y muestra al jugador.</td></tr> 
+      <tr><td style="background:#FEF2F2; font-weight:700;">🟥 Roja</td><td>Segunda infracción disciplinaria o conducta grave.</td><td>Se otorga un punto al oponente.</td></tr> 
+      <tr><td style="background:#FEF2F2; font-weight:700;">🟥🟨 Roja + Amarilla</td><td>Conducta gravemente antideportiva persistente o acción extrema.</td><td>Se otorgan dos puntos al oponente. Si se repite, se informa al Referee para posible expulsión del torneo.</td></tr> 
+    </tbody> 
+  </table> 
+ 
+  <h3>5.4. Gestión de timeouts y situaciones especiales</h3> 
+  <p>Cada jugador (o pareja en dobles) tiene derecho a solicitar un <strong>timeout</strong> de un minuto de duración por partido. La solicitud se señala formando una «T» con las manos, y el árbitro debe autorizar la pausa únicamente entre puntos, nunca durante un rally. El uso estratégico del timeout —para romper el ritmo del oponente, recuperar la compostura emocional o recibir instrucciones del entrenador— es un elemento táctico fundamental del juego moderno (Manual de Árbitros ITTF, 2019).</p> 
+ 
+  <p>Las <strong>decisiones difíciles</strong> que más exigen del criterio arbitral incluyen: la determinación de si un golpe tocó el borde de la mesa (edge ball), donde el árbitro debe confiar en su percepción auditiva y visual, consultando al asistente si hay duda; las interrupciones por objetos extraños (pelotas de otra mesa que invaden el campo de juego), donde se declara let automático; y la gestión del timeout médico, que el árbitro debe evaluar cuidadosamente para distinguir lesiones genuinas de intentos de obtener descansos adicionales fuera de las reglas (Manual de Árbitros ITTF, 2019).</p> 
+ 
+  <h3>5.5. Código de ética arbitral</h3> 
+  <p>El Manual de Árbitros ITTF (2019) establece un marco ético riguroso que fundamenta toda la práctica arbitral. Los principios cardinales son: <strong>imparcialidad absoluta</strong> (el árbitro no debe mostrar favoritismo por nacionalidad, ranking o personalidad del jugador), <strong>consistencia</strong> (las decisiones deben ser uniformes a lo largo del partido, sin variar los criterios según el marcador o la importancia del punto), <strong>comunicación respetuosa</strong> (el árbitro interactúa con los jugadores con firmeza pero sin condescendencia ni agresividad), y <strong>gestión de presión</strong> (mantener la serenidad ante decisiones polémicas, abucheos del público o reacciones emotivas de los jugadores).</p> 
+ 
+  <p class="citation">Reflexión metacognitiva: ¿Por qué el estudio del arbitraje es valioso incluso para quien no aspira a ser árbitro? Porque comprender las reglas desde la perspectiva de quien debe aplicarlas —con sus matices, excepciones y zonas grises— transforma al jugador en un participante más ético, estratégico y respetuoso del espíritu deportivo.</p> 
+ 
+  <!-- TRIBUNAL DE APELACIÓN VIRTUAL --> 
+  <div class="simulator"> 
+    <h4>🏛️ Tribunal de Apelación Virtual</h4> 
+    <p style="font-size:.9rem; margin-bottom:16px;">Actúa como árbitro en los siguientes casos polémicos. Analiza la situación y selecciona la decisión correcta según el reglamento ITTF.</p> 
+ 
+    <div class="scenario-text"> 
+      <strong>Caso 1:</strong> En un partido de cuartos de final, un jugador reacciona emocionalmente tras perder un punto importante: golpea la mesa con la raqueta y grita una expresión de frustración. No agrede ni amenaza al oponente directamente. Ya ha recibido una tarjeta amarilla previamente en el partido. ¿Cuál es tu decisión como árbitro? 
+    </div> 
+    <div class="decision-btns"> 
+      <button class="decision-btn" onclick="checkDecision(this, false, 'Insuficiente. Ya tiene amarilla previa; una nueva infracción requiere escalamiento.')">Advertencia verbal</button> 
+      <button class="decision-btn" onclick="checkDecision(this, true, 'Correcto. Al tener ya una amarilla, la segunda infracción merece tarjeta roja: un punto para el oponente.')">Tarjeta roja (1 punto al oponente)</button> 
+      <button class="decision-btn" onclick="checkDecision(this, false, 'Excesivo para esta conducta. La roja+amarilla se reserva para conductas gravemente reiteradas o extremas.')">Tarjeta roja + amarilla (2 puntos)</button> 
+    </div> 
+    <div class="quiz-feedback" id="trib1-fb"></div> 
+  </div> 
+ 
+  <!-- QUIZ ARBITRAJE --> 
+  <div class="quiz-box"> 
+    <h4>🧪 Autoevaluación — El Guardián de la Ética</h4> 
+ 
+    <p class="quiz-q">1. ¿Cuántos minutos dura el timeout permitido por partido?</p> 
+    <div class="quiz-option" onclick="checkQuiz(this,'correct','q7')">a) 1 minuto</div> 
+    <div class="quiz-option" onclick="checkQuiz(this,'incorrect','q7')">b) 2 minutos</div> 
+    <div class="quiz-option" onclick="checkQuiz(this,'incorrect','q7')">c) 30 segundos</div> 
+    <div id="q7-fb-ok" class="quiz-feedback ok">¡Correcto! Cada jugador tiene derecho a un timeout de 1 minuto por partido.</div> 
+    <div id="q7-fb-fail" class="quiz-feedback fail">Incorrecto. El timeout tiene una duración de 1 minuto.</div> 
+ 
+    <p class="quiz-q">2. ¿Qué ocurre cuando se muestra tarjeta roja a un jugador?</p> 
+    <div class="quiz-option" onclick="checkQuiz(this,'incorrect','q8')">a) Solo advertencia registrada</div> 
+    <div class="quiz-option" onclick="checkQuiz(this,'correct','q8')">b) Se otorga un punto al oponente</div> 
+    <div class="quiz-option" onclick="checkQuiz(this,'incorrect','q8')">c) Expulsión inmediata del torneo</div> 
+    <div id="q8-fb-ok" class="quiz-feedback ok">¡Correcto! La tarjeta roja otorga un punto al adversario.</div> 
+    <div id="q8-fb-fail" class="quiz-feedback fail">Incorrecto. La tarjeta roja otorga un punto al oponente; la expulsión solo ocurre con roja+amarilla reiterada.</div> 
+  </div> 
+ 
+  <p style="margin-top:24px; text-align:center;"> 
+    <button class="hero-cta" onclick="earnStamp(5); showSection('biblio');" style="font-size:.92rem; padding:12px 28px;">Dimensión completada ✓ — Ir a Bibliografía →</button> 
+  </p> 
+</section> 
+ 
+<!-- ====================================================================== 
+     BIBLIOGRAFÍA APA 7.ª EDICIÓN 
+     ====================================================================== --> 
+<section class="section" id="biblio"> 
+  <div class="breadcrumbs"><a onclick="showSection('inicio')">Inicio</a> <span>›</span> <a onclick="showSection('mapa-nav')">Mapa</a> <span>›</span> Bibliografía</div> 
+ 
+  <div class="section-badge" style="color:var(--verde-mesa);">📚 REFERENCIAS</div> 
+  <h2>Lista de Referencias — APA 7.ª Edición</h2> 
+  <p class="section-subtitle">Todas las fuentes citadas en este recurso, organizadas en formato APA 7.ª edición con sangría francesa.</p> 
+ 
+  <div class="ref-list"> 
+    <div class="ref-entry"> 
+      International Table Tennis Federation. (s.f.). <em>History of table tennis</em>. ITTF. <a href="https://www.ittf.com/history/documents/historyoftabletennis/" target="_blank" style="color:var(--azul-ittf); word-break:break-all;">https://www.ittf.com/history/documents/historyoftabletennis/</a> 
+    </div> 
+    <div class="ref-entry"> 
+      International Table Tennis Federation. (2019). <em>Manual de árbitros de tenis de mesa</em> (julio 2019). ITTF / Real Federación Española de Tenis de Mesa. <a href="https://www.rfetm.es/documents/descargas/ITTF-Manual_Arbitros_TM_julio2019.pdf" target="_blank" style="color:var(--azul-ittf); word-break:break-all;">https://www.rfetm.es/documents/descargas/ITTF-Manual_Arbitros_TM_julio2019.pdf</a> 
+    </div> 
+    <div class="ref-entry"> 
+      Pradas de la Fuente, F. (2009). <em>Metodología del tenis de mesa</em>. Wanceulen Editorial S.L. <a href="https://www.google.com.co/books/edition/Metodolog%C3%ADa_del_tenis_de_mesa/QzEFCwAAQBAJ" target="_blank" style="color:var(--azul-ittf); word-break:break-all;">https://www.google.com.co/books/edition/Metodología_del_tenis_de_mesa/QzEFCwAAQBAJ</a> 
+    </div> 
+    <div class="ref-entry"> 
+      Straub, G. (2020). In the beginning was the half-volley: The history of defence in table tennis—revised. En M. Kondric, D. Paar, K. Kamijima y S. Limoochi (Eds.), <em>Science and racket sports</em>. International Table Tennis Federation. <a href="https://www.researchgate.net/publication/349733437" target="_blank" style="color:var(--azul-ittf); word-break:break-all;">https://www.researchgate.net/publication/349733437</a> 
+    </div> 
+    <div class="ref-entry"> 
+      Tepper, G. (2010). <em>Manual para entrenadores ITTF-IPTTC Nivel 1</em>. International Table Tennis Federation. 
+    </div> 
+  </div> 
+ 
+  <p style="margin-top:24px; text-align:center;"> 
+    <button class="hero-cta" onclick="showSection('anexos');" style="font-size:.92rem; padding:12px 28px;">Ver Anexos y Actividades de Cierre →</button> 
+  </p> 
+</section> 
+ 
+<!-- ====================================================================== 
+     ANEXOS 
+     ====================================================================== --> 
+<section class="section" id="anexos"> 
+  <div class="breadcrumbs"><a onclick="showSection('inicio')">Inicio</a> <span>›</span> <a onclick="showSection('mapa-nav')">Mapa</a> <span>›</span> Anexos</div> 
+ 
+  <div class="section-badge" style="color:var(--naranja-balon);">📎 ANEXOS</div> 
+  <h2>Anexos y Actividades de Cierre</h2> 
+ 
+  <h3>Anexo A: Sugerencias de imágenes y diagramas para diseñadores gráficos</h3> 
+ 
+  <div class="card-grid"> 
+    <div class="info-card"> 
+      <h5>Diagrama 1 — Línea temporal interactiva</h5> 
+      <p>Ilustración tipo «máquina del tiempo» con engranajes y relojes, mostrando los hitos del tenis de mesa desde 1880 hasta 2014. Estilo steampunk victoriano con paleta azul-naranja. Formato horizontal desplazable.</p> 
+    </div> 
+    <div class="info-card verde"> 
+      <h5>Diagrama 2 — Anatomía de la raqueta</h5> 
+      <p>Vista explosionada (exploded view) de una raqueta de tenis de mesa mostrando: mango, capas de madera (3-7), capas de fibra (si aplica), esponja superior e inferior, y goma. Etiquetas con grosor y función de cada capa. Formato vertical infográfico.</p> 
+    </div> 
+    <div class="info-card naranja"> 
+      <h5>Diagrama 3 — Dimensiones de la mesa</h5> 
+      <p>Vista isométrica de la mesa con cotas precisas: 2,74 m × 1,525 m × 0,76 m, red de 15,25 cm, líneas blancas de 2 cm, y línea central de dobles (3 mm). Paleta verde mesa con acentos blancos sobre fondo azul oscuro.</p> 
+    </div> 
+    <div class="info-card rojo"> 
+      <h5>Diagrama 4 — Biomecánica del forehand drive</h5> 
+      <p>Secuencia de 4 siluetas humanas (estilo Da Vinci) mostrando: posición inicial, rotación del tronco, contacto con la pelota, y follow-through. Flechas vectoriales indicando dirección de fuerza, transferencia de peso, y trayectoria de la raqueta. Ángulos de articulación marcados.</p> 
+    </div> 
+    <div class="info-card"> 
+      <h5>Diagrama 5 — Efecto Magnus</h5> 
+      <p>Diagrama de física mostrando una pelota en rotación (topspin, backspin, sidespin), con vectores de velocidad del aire en cada hemisferio, flecha de fuerza resultante (perpendicular), y trayectoria curva resultante. Incluir el campo de presión diferencial.</p> 
+    </div> 
+    <div class="info-card rojo"> 
+      <h5>Diagrama 6 — Patrones de footwork</h5> 
+      <p>Vista cenital de la mesa con huellas de pisadas mostrando: shuffle step (lateral), crossover step (cruce), y patrón de recuperación al centro. Código de color para cada patrón. Flechas de dirección del movimiento.</p> 
+    </div> 
+  </div> 
+ 
+  <h3>Anexo B: Actividades de cierre y refuerzo</h3> 
+ 
+  <div class="card-grid"> 
+    <div class="info-card verde"> 
+      <h5>Actividad 1 — Debate histórico</h5> 
+      <p>En grupos de 3-4, los estudiantes debaten: «¿Quién tiene más influencia en la evolución del tenis de mesa: los fabricantes de equipamiento, los jugadores innovadores o los legisladores de la ITTF?» Cada grupo defiende una postura con evidencia de la Dimensión 1.</p> 
+    </div> 
+    <div class="info-card naranja"> 
+      <h5>Actividad 2 — Torneo con reglas modificadas</h5> 
+      <p>Organizar un mini-torneo donde cada ronda aplica reglas de una época diferente: ronda 1 con reglas de 1926 (set a 21, red alta), ronda 2 con reglas modernas (set a 11), ronda 3 con handicap pedagógico. Reflexión escrita posterior sobre cómo las reglas alteran la experiencia de juego.</p> 
+    </div> 
+    <div class="info-card"> 
+      <h5>Actividad 3 — Análisis de equipamiento</h5> 
+      <p>Cada estudiante examina una raqueta real e identifica: tipo de madera (ofensiva, defensiva, allround), tipo de goma (lisa, picos cortos, picos largos), grosor de esponja. Redactar un «informe de laboratorio» vinculando las características del material con el estilo de juego que favorece.</p> 
+    </div> 
+    <div class="info-card rojo"> 
+      <h5>Actividad 4 — Arbitraje en vivo</h5> 
+      <p>Los estudiantes se turnan como árbitros durante partidos de práctica, utilizando las señales oficiales del Manual ITTF. Al final, cada «árbitro» recibe retroalimentación de sus compañeros sobre su claridad comunicativa, consistencia y manejo de situaciones difíciles.</p> 
+    </div> 
+  </div> 
+ 
+  <h3>Anexo C: Guía de navegación del recurso</h3> 
+  <p>Este recurso está diseñado con una estructura de navegación <strong>no lineal pero con hilo conductor</strong>. Las cinco dimensiones temáticas pueden explorarse en cualquier orden según el interés del usuario, pero la secuencia sugerida (Historia → Reglamento → Equipamiento → Técnica → Arbitraje) sigue una lógica pedagógica progresiva: primero se comprende de dónde viene el deporte, luego sus reglas, después sus herramientas, a continuación su ejecución, y finalmente su gestión ética.</p> 
+ 
+  <p>Cada dimensión está diseñada como un módulo autónomo con su propia introducción narrativa, desarrollo profundo, elementos interactivos de evaluación y conclusión pedagógica. El <strong>Pasaporte del Jugador</strong> en la barra lateral registra el progreso, motivando la exploración completa del recurso. Los <strong>términos del glosario</strong> (subrayados con línea punteada naranja) ofrecen definiciones emergentes al pasar el cursor, permitiendo una lectura fluida sin interrupciones.</p> 
+ 
+  <p>Las conexiones entre dimensiones son múltiples y bidireccionales: el equipamiento (Dimensión 3) condiciona la técnica (Dimensión 4); las reglas (Dimensión 2) definen los límites del arbitraje (Dimensión 5); la historia (Dimensión 1) explica por qué existen las reglas actuales. Se invita al usuario a navegar de forma exploratoria, descubriendo estas interrelaciones como pistas de un laberinto que, al recorrerlo completamente, revela la complejidad fascinante del tenis de mesa.</p> 
+ 
+  <div class="info-card naranja" style="margin:28px 0; text-align:center;"> 
+    <h5>🏆 ¡Has completado el Laberinto del Ping!</h5> 
+    <p>Si lograste sellar las cinco dimensiones en tu Pasaporte del Jugador, has demostrado un dominio integral del tenis de mesa: su historia, sus reglas, su ciencia, su técnica y su ética. El verdadero desafío comienza ahora: llevar este conocimiento a la práctica.</p> 
+  </div> 
+</section> 
+ 
+<!-- ===== FOOTER ===== --> 
+<footer class="footer"> 
+  <p><strong>El Laberinto del Ping</strong> — Recurso Educativo Digital</p> 
+  <p style="margin-top:6px;">WebQuest constructivista diseñada para estudiantes de educación física y deportes.</p> 
+  <p style="margin-top:6px;">Fuentes: ITTF (s.f.) · Pradas de la Fuente (2009) · Tepper (2010) · Straub (2020) · Manual de Árbitros ITTF (2019)</p> 
+  <p style="margin-top:12px; font-size:.75rem; opacity:.6;">Formato APA 7.ª edición · Todos los contenidos basados en fuentes verificadas.</p> 
+</footer> 
+ 
+</div><!-- /main --> 
+ 
+<script> 
+// ===== NAVIGATION ===== 
+const sections = ['inicio','mapa-nav','historia','reglamento','equipamiento','tecnica','arbitraje','biblio','anexos']; 
+let currentScenario = 0; 
+ 
+function showSection(id) { 
+  // Hide hero 
+  document.getElementById('inicio').style.display = (id === 'inicio') ? 'flex' : 'none'; 
+  // Hide map nav 
+  document.getElementById('mapa-nav').style.display = (id === 'mapa-nav') ? 'block' : 'none'; 
+  // Hide all sections 
+  document.querySelectorAll('.section').forEach(s => { 
+    s.classList.remove('active'); 
+    s.style.display = 'none'; 
+  }); 
+  // Show target 
+  const el = document.getElementById(id); 
+  if (el && el.classList.contains('section')) { 
+    el.classList.add('active'); 
+    el.style.display = 'block'; 
+  } 
+  // Update nav 
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active')); 
+  const navMap = { 
+    'inicio': 0, 'mapa-nav': 1, 'historia': 2, 'reglamento': 3, 
+    'equipamiento': 4, 'tecnica': 5, 'arbitraje': 6, 'biblio': 7, 'anexos': 8 
+  }; 
+  const idx = navMap[id]; 
+  if (idx !== undefined) { 
+    document.querySelectorAll('.nav-item')[idx]?.classList.add('active'); 
+  } 
+  // Close sidebar on mobile 
+  if (window.innerWidth <= 900) { 
+    document.getElementById('sidebar').classList.remove('open'); 
+  } 
+  window.scrollTo({top: 0, behavior: 'smooth'}); 
+} 
+ 
+function toggleSidebar() { 
+  document.getElementById('sidebar').classList.toggle('open'); 
+} 
+ 
+// ===== QUIZ ===== 
+function checkQuiz(el, result, qid) { 
+  const parent = el.parentElement || el.closest('.quiz-box'); 
+  const siblings = el.parentElement.querySelectorAll ?  
+    Array.from(el.parentElement.parentElement.querySelectorAll('.quiz-option')) : []; 
+  // Find related options (same question) 
+  let options = []; 
+  let node = el; 
+  while (node.previousElementSibling && node.previousElementSibling.classList.contains('quiz-option')) { 
+    node = node.previousElementSibling; 
+  } 
+  while (node && node.classList.contains('quiz-option')) { 
+    options.push(node); 
+    node = node.nextElementSibling; 
+  } 
+  options.forEach(o => o.classList.add('disabled')); 
+  if (result === 'correct') { 
+    el.classList.add('correct'); 
+    document.getElementById(qid + '-fb-ok').classList.add('show'); 
+  } else { 
+    el.classList.add('incorrect'); 
+    document.getElementById(qid + '-fb-fail').classList.add('show'); 
+    options.forEach(o => { if (o.getAttribute('onclick')?.includes("'correct'")) o.classList.add('correct'); }); 
+  } 
+} 
+ 
+// ===== DECISION SIMULATOR ===== 
+function checkDecision(btn, isCorrect, feedback) { 
+  const parent = btn.closest('.simulator') || btn.closest('.scenario') || btn.parentElement.parentElement; 
+  const btns = btn.parentElement.querySelectorAll('.decision-btn'); 
+  btns.forEach(b => { 
+    b.style.pointerEvents = 'none'; 
+    b.style.opacity = '0.6'; 
+  }); 
+  btn.style.opacity = '1'; 
+  btn.classList.add(isCorrect ? 'selected-correct' : 'selected-wrong'); 
+   
+  // Show feedback 
+  let fbEl = btn.parentElement.nextElementSibling; 
+  if (fbEl && fbEl.classList.contains('quiz-feedback')) { 
+    fbEl.textContent = feedback; 
+    fbEl.className = 'quiz-feedback show ' + (isCorrect ? 'ok' : 'fail'); 
+  } 
+   
+  // Show next scenario button if applicable 
+  const nextBtn = document.getElementById('next-scenario-btn'); 
+  if (nextBtn) nextBtn.style.display = 'inline-block'; 
+} 
+ 
+function nextScenario() { 
+  const scenarios = document.querySelectorAll('#sim-scenarios .scenario'); 
+  currentScenario++; 
+  if (currentScenario < scenarios.length) { 
+    scenarios[currentScenario].style.display = 'block'; 
+    scenarios[currentScenario].scrollIntoView({behavior:'smooth', block:'center'}); 
+    if (currentScenario >= scenarios.length - 1) { 
+      document.getElementById('next-scenario-btn').style.display = 'none'; 
+    } 
+  } 
+} 
+ 
+// ===== PASSPORT STAMPS ===== 
+function earnStamp(num) { 
+  const stamp = document.getElementById('s' + num); 
+  if (stamp) stamp.classList.add('earned'); 
+} 
+ 
+// ===== INIT ===== 
+document.addEventListener('DOMContentLoaded', () => { 
+  showSection('inicio'); 
+  // Check screen size for sidebar 
+  if (window.innerWidth <= 900) { 
+    document.getElementById('sidebar').classList.remove('open'); 
+  } 
+}); 
+</script> 
+ 
+</body> 
+</html> 
